@@ -7,11 +7,14 @@ An interval timer for working out, built as a single web page that runs in iPhon
 - Work, rest, rounds and get-ready countdown, adjustable in 5-second steps (15 above a minute)
 - Presets: Tabata 20/10 × 8, HIIT 40/20 × 10, Sprints 30/30 × 10, Long 60/30 × 6
 - Start, pause, resume, skip and reset
-- Large countdown digits on a panel whose color follows the phase (work, rest, get ready)
-- Six color schemes: Ember, Ocean, Berry, Citrus, Graphite, Sunset
+- Minimal full-screen view: while running, only the countdown shows; tap the screen to bring up the controls, which fade away again after a few seconds
+- Countdown as large digits or as a circle that shrinks as the phase runs out
+- Full-screen color follows the phase (work, rest, get ready)
+- Six color schemes that recolor the whole app: Ember, Ocean, Berry, Citrus, Graphite, Sunset
+- Settings sheet behind the gear button
 - Smooth progress bar for the current phase, and confetti when the workout is done
 - 3-2-1 beeps and phase tones, optional spoken cues
-- Settings and color scheme saved in the browser (localStorage)
+- Settings, color scheme and countdown style saved in the browser (localStorage)
 - Light and dark mode
 
 ## Use it

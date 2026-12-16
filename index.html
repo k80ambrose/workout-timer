@@ -5,85 +5,128 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Timer">
-<meta name="theme-color" content="#111214">
+<meta name="theme-color" content="#1b3436">
 <title>Interval timer</title>
-<meta name="claude:search" content="A workout interval timer for phones. Set work and rest lengths, rounds and a get-ready countdown, or pick a preset like Tabata, then start, pause, skip or reset. Huge countdown digits sit on a full-width panel that turns orange for work, teal for rest and yellow for get ready by default, with six color schemes to pick from, a smooth progress bar, confetti at the finish, beeps and optional spoken cues. Also known as a HIIT timer, Tabata timer or gym clock.">
+<meta name="claude:search" content="A minimal workout interval timer for phones. While it runs, only the countdown shows, as big digits or a circle that shrinks as time runs out, on a full-screen color that changes for work, rest and get ready; tap to bring up start, pause, skip and reset. A small settings sheet holds presets like Tabata, work, rest, rounds, six color schemes, beeps and spoken cues. Confetti at the finish. Also known as a HIIT timer, Tabata timer or gym clock.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1012);--ink:light-dark(#111214,#f2f2ee);--mute:light-dark(#5d6168,#a3a7ad);--line:light-dark(#e6e6e1,#26282c);--chip:light-dark(#f1f1ec,#1c1e22);--work:#e8431f;--rest:#0e7c86;--ready:#f2c230;--on-work:#fff;--on-rest:#fff;--on-ready:#17140a;--idle:light-dark(#111214,#1c1e22)}
+:root{color-scheme:light dark;
+--work:#e8431f;--rest:#0e7c86;--ready:#f2c230;--on-work:#fff;--on-rest:#fff;--on-ready:#17140a;
+--idle:light-dark(color-mix(in srgb,var(--rest) 55%,#0d0e10),color-mix(in srgb,var(--rest) 30%,#0d0e10));
+--sheet:light-dark(color-mix(in srgb,var(--work) 5%,#fff),color-mix(in srgb,var(--work) 9%,#141518));
+--ink:light-dark(color-mix(in srgb,var(--work) 16%,#111214),color-mix(in srgb,var(--work) 8%,#f4f4f0));
+--mute:light-dark(color-mix(in srgb,var(--work) 22%,#5d6168),color-mix(in srgb,var(--work) 14%,#a3a7ad));
+--chip:light-dark(color-mix(in srgb,var(--work) 12%,#fff),color-mix(in srgb,var(--work) 17%,#1b1c20));
+--line:light-dark(color-mix(in srgb,var(--work) 16%,#e6e6e1),color-mix(in srgb,var(--work) 22%,#2a2c30))}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,-apple-system,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
-main{min-height:100%;display:flex;flex-direction:column}
-#panel{background:var(--idle);color:#fff;display:flex;flex-direction:column;min-height:58svh;padding:max(16px,env(safe-area-inset-top)) max(18px,env(safe-area-inset-right)) 22px max(18px,env(safe-area-inset-left));transition:background .35s}
-#panel[data-p=work]{background:var(--work);color:var(--on-work)}
-#panel[data-p=rest]{background:var(--rest);color:var(--on-rest)}
-#panel[data-p=ready]{background:var(--ready);color:var(--on-ready)}
-.top{display:flex;justify-content:space-between;align-items:baseline;gap:12px;font-weight:500;opacity:.85}
-h1{margin:0;font:600 18px/1.2 Barlow,system-ui,sans-serif}
-#phase{margin:18px 0 0;font:700 clamp(32px,9vw,52px)/1.05 'Barlow Condensed',system-ui,sans-serif;text-align:center}
-#clock{flex:1;display:flex;align-items:center;justify-content:center;font:700 clamp(120px,40vw,300px)/.9 'Barlow Condensed',system-ui,sans-serif;font-variant-numeric:tabular-nums;letter-spacing:-.01em}
-#meta{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font-weight:600;font-size:17px;margin-bottom:12px}
-#bar{height:8px;border-radius:4px;background:rgba(127,127,127,.3);background:color-mix(in srgb,currentColor 25%,transparent);overflow:hidden}
+body{margin:0;background:var(--idle);color:var(--ink);font:16px/1.5 Barlow,system-ui,-apple-system,sans-serif;overflow:hidden;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
+#panel{--pbg:var(--idle);height:100%;background:var(--pbg);color:#fff;display:flex;flex-direction:column;padding:max(10px,env(safe-area-inset-top)) max(18px,env(safe-area-inset-right)) max(16px,env(safe-area-inset-bottom)) max(18px,env(safe-area-inset-left));transition:background-color .4s,color .4s}
+#panel[data-p=work]{--pbg:var(--work);color:var(--on-work)}
+#panel[data-p=rest]{--pbg:var(--rest);color:var(--on-rest)}
+#panel[data-p=ready]{--pbg:var(--ready);color:var(--on-ready)}
+.chrome{transition:opacity .3s}
+#panel[data-focus="1"] .chrome{opacity:0;pointer-events:none}
+.top{display:flex;align-items:center;gap:12px;min-height:44px}
+#total{flex:1;font-weight:600;opacity:.8}
+#gear{width:44px;height:44px;margin-right:-10px;border:0;border-radius:22px;background:transparent;color:inherit;display:grid;place-items:center;opacity:.85}
+#gear svg{width:24px;height:24px}
+#phase{margin:4px 0 0;font:600 clamp(24px,6vw,34px)/1.1 'Barlow Condensed',system-ui,sans-serif;text-align:center;opacity:.9}
+#stage{flex:1;min-height:0;display:grid;place-items:center;margin:8px 0}
+#stage>*{grid-area:1/1}
+.disc,.ring{display:none;width:min(82vw,50svh,500px);aspect-ratio:1;border-radius:50%}
+.disc{background:currentColor;opacity:.18;will-change:transform}
+.ring{border:2px solid currentColor;opacity:.35}
+#clock{font:700 clamp(120px,40vw,320px)/.9 'Barlow Condensed',system-ui,sans-serif;font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+#panel[data-mode=circle] .disc,#panel[data-mode=circle] .ring{display:block}
+#panel[data-mode=circle] #clock{font-size:clamp(64px,22vw,170px)}
+#panel[data-mode=circle] #bar{visibility:hidden}
+#meta{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font-weight:500;font-size:16px;margin-bottom:12px;opacity:.85}
+#bar{height:4px;border-radius:2px;background:rgba(127,127,127,.3);background:color-mix(in srgb,currentColor 22%,transparent);overflow:hidden}
 #fill{height:100%;width:100%;background:currentColor;transform:scaleX(0);transform-origin:left center;will-change:transform}
-#fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:10}
-.band{padding:18px max(18px,env(safe-area-inset-right)) 18px max(18px,env(safe-area-inset-left));max-width:640px;width:100%;margin:0 auto}
-.ctl{display:grid;grid-template-columns:1fr 1.7fr 1fr;gap:10px}
+.ctl{display:grid;grid-template-columns:1fr 1.6fr 1fr;gap:10px;margin:18px auto 0;width:100%;max-width:520px}
 button{font:inherit;cursor:pointer;touch-action:manipulation}
-.ctl button{height:62px;border:0;border-radius:16px;background:var(--chip);color:var(--ink);font:700 22px 'Barlow Condensed',system-ui,sans-serif}
-.ctl #go{background:var(--work);color:var(--on-work);font-size:28px}
-button:disabled{opacity:.4;cursor:default}
-button:focus-visible,input:focus-visible{outline:3px solid var(--rest);outline-offset:2px}
-h2{font:700 24px/1.1 'Barlow Condensed',system-ui,sans-serif;margin:8px 0 12px}
-.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:8px}
-.chips button{min-height:44px;padding:0 16px;border-radius:22px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-weight:600}
-.chips button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.ctl button{height:58px;border:0;border-radius:29px;background:rgba(127,127,127,.25);background:color-mix(in srgb,currentColor 15%,transparent);color:inherit;font:600 20px 'Barlow Condensed',system-ui,sans-serif}
+.ctl #go{background:currentColor;font-size:24px}
+.ctl #go span{color:var(--pbg)}
+button:disabled{opacity:.35;cursor:default}
+button:focus-visible,input:focus-visible{outline:3px solid currentColor;outline-offset:2px}
+dialog{border:0;padding:0;margin:auto auto 0;width:100%;max-width:640px;max-height:88svh;border-radius:22px 22px 0 0;background:var(--sheet);color:var(--ink);box-shadow:0 -8px 40px rgba(0,0,0,.25);overscroll-behavior:contain;-webkit-user-select:text;user-select:text}
+dialog::backdrop{background:rgba(0,0,0,.4)}
+dialog button:focus-visible,dialog input:focus-visible{outline-color:var(--rest)}
+.head{position:sticky;top:0;z-index:1;display:flex;justify-content:space-between;align-items:center;padding:10px 12px 10px 20px;background:var(--sheet);border-bottom:1px solid var(--line)}
+.head h2{margin:0;font:700 24px/1.1 'Barlow Condensed',system-ui,sans-serif}
+#done{min-height:44px;padding:0 18px;border:0;border-radius:22px;background:var(--ink);color:var(--sheet);font-weight:600}
+.body{padding:4px 20px calc(20px + env(safe-area-inset-bottom))}
+h3{font:600 15px/1.2 Barlow,system-ui,sans-serif;color:var(--mute);margin:22px 0 10px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips button{min-height:44px;padding:0 16px;border-radius:22px;border:1px solid var(--line);background:transparent;color:var(--ink);font-weight:600}
+.chips button[aria-pressed=true]{background:var(--ink);color:var(--sheet);border-color:var(--ink)}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;border-radius:14px;background:var(--chip)}
+.seg button{min-height:44px;border:0;border-radius:10px;background:transparent;color:var(--ink);font-weight:600;display:flex;align-items:center;justify-content:center;gap:8px}
+.seg button[aria-pressed=true]{background:var(--sheet);box-shadow:0 1px 4px rgba(0,0,0,.15)}
+.seg svg{width:20px;height:20px}
 fieldset{border:0;margin:0;padding:0}
-.row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--line);min-height:64px}
+.row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:6px 0;border-bottom:1px solid var(--line);min-height:60px}
+.row:last-child{border-bottom:0}
 .row span{font-weight:600;font-size:17px}
 .row small{display:block;color:var(--mute);font-size:14px;font-weight:400}
 .step{display:flex;align-items:center;gap:6px}
-.step button{width:48px;height:48px;border-radius:12px;border:0;background:var(--chip);color:var(--ink);font-size:26px;line-height:1}
-.step output{min-width:4.4ch;text-align:center;font:700 28px 'Barlow Condensed',system-ui,sans-serif;font-variant-numeric:tabular-nums}
-.themes{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px;margin-bottom:8px}
-.themes button{display:flex;align-items:center;gap:10px;min-height:48px;padding:0 12px;border-radius:14px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-weight:600;text-align:start}
+.step button{width:44px;height:44px;border-radius:22px;border:0;background:var(--chip);color:var(--ink);font-size:24px;line-height:1}
+.step output{min-width:4.4ch;text-align:center;font:700 26px 'Barlow Condensed',system-ui,sans-serif;font-variant-numeric:tabular-nums}
+.themes{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px}
+.themes button{display:flex;align-items:center;gap:10px;min-height:48px;padding:0 12px;border-radius:14px;border:1px solid var(--line);background:transparent;color:var(--ink);font-weight:600;text-align:start}
 .themes button[aria-pressed=true]{border:2px solid var(--ink)}
-.dots{display:flex;flex:none}.dots i{width:18px;height:18px;border-radius:50%;border:2px solid var(--bg);margin-inline-start:-6px}.dots i:first-child{margin-inline-start:0}
-.sw{appearance:none;-webkit-appearance:none;width:54px;height:32px;border-radius:16px;background:var(--line);position:relative;margin:0;cursor:pointer;transition:background .2s;flex:none}
+.dots{display:flex;flex:none}.dots i{width:18px;height:18px;border-radius:50%;border:2px solid var(--sheet);margin-inline-start:-6px}.dots i:first-child{margin-inline-start:0}
+.sw{appearance:none;-webkit-appearance:none;width:52px;height:32px;border-radius:16px;background:var(--line);position:relative;margin:0;cursor:pointer;transition:background .2s;flex:none}
 .sw::after{content:"";position:absolute;top:3px;left:3px;width:26px;height:26px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3);transition:transform .2s}
-.sw:checked{background:var(--rest)}.sw:checked::after{transform:translateX(22px)}
-.note{color:var(--mute);font-size:14px;margin:14px 0 calc(8px + env(safe-area-inset-bottom))}
+.sw:checked{background:var(--rest)}.sw:checked::after{transform:translateX(20px)}
+.note{color:var(--mute);font-size:14px;margin:12px 0 0}
+#fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:10}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
 <body>
-<main>
-<section id="panel" data-p="idle">
-  <div class="top"><h1>Interval timer</h1><span id="total"></span></div>
-  <p id="phase" aria-live="polite">Total time</p>
-  <div id="clock">0:00</div>
-  <div id="meta"><span id="round"></span><span id="next"></span></div>
-  <div id="bar"><div id="fill"></div></div>
-</section>
-<div class="band ctl">
-  <button id="reset" type="button">Reset</button>
-  <button id="go" type="button">Start</button>
-  <button id="skip" type="button">Skip</button>
-</div>
-<section class="band">
-  <h2>Presets</h2>
-  <div class="chips" id="presets"></div>
-  <fieldset id="fields"></fieldset>
-  <h2 style="margin-top:22px">Colors</h2>
-  <div class="themes" id="themes"></div>
-  <div class="row"><label for="snd"><span>Beeps</span><small>3-2-1 and a tone at each change</small></label><input class="sw" type="checkbox" id="snd"></div>
-  <div class="row"><label for="voice"><span>Voice cues</span><small>Says “Work”, “Rest” and the round</small></label><input class="sw" type="checkbox" id="voice"></div>
-  <p class="note">Settings are saved on this phone. If you hear nothing, check the ringer switch and volume.</p>
-</section>
+<main id="panel" data-p="idle" data-mode="digits" data-focus="0">
+  <div class="top chrome">
+    <span id="total"></span>
+    <button id="gear" type="button" aria-label="Settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
+  </div>
+  <p id="phase" class="chrome" aria-live="polite">Total time</p>
+  <div id="stage"><div class="ring"></div><div class="disc" id="disc"></div><div id="clock">0:00</div></div>
+  <div id="meta" class="chrome"><span id="round"></span><span id="next"></span></div>
+  <div id="bar" class="chrome"><div id="fill"></div></div>
+  <div class="ctl chrome">
+    <button id="reset" type="button">Reset</button>
+    <button id="go" type="button"><span id="golabel">Start</span></button>
+    <button id="skip" type="button">Skip</button>
+  </div>
 </main>
+
+<dialog id="sheet" aria-labelledby="sheet-title">
+  <div class="head"><h2 id="sheet-title">Settings</h2><button id="done" type="button">Done</button></div>
+  <div class="body">
+    <h3>Presets</h3>
+    <div class="chips" id="presets"></div>
+    <h3>Timing</h3>
+    <fieldset id="fields"></fieldset>
+    <p class="note" id="locked" hidden>Reset the timer to change timing.</p>
+    <h3>Countdown style</h3>
+    <div class="seg" id="mode">
+      <button type="button" data-m="digits" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="6" width="18" height="12" rx="2"/><path d="M8 10v4M12 10v4M16 10v4"/></svg>Digits</button>
+      <button type="button" data-m="circle" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5" fill="currentColor" stroke="none"/></svg>Shrinking circle</button>
+    </div>
+    <h3>Colors</h3>
+    <div class="themes" id="themes"></div>
+    <h3>Sound</h3>
+    <div class="row"><label for="snd"><span>Beeps</span><small>3-2-1 and a tone at each change</small></label><input class="sw" type="checkbox" id="snd"></div>
+    <div class="row"><label for="voice"><span>Voice cues</span><small>Says “Work”, “Rest” and the round</small></label><input class="sw" type="checkbox" id="voice"></div>
+    <p class="note">While the timer runs, only the time shows. Tap the screen to bring up the controls. Settings are saved on this phone; if you hear nothing, check the ringer switch and volume.</p>
+  </div>
+</dialog>
 <canvas id="fx" aria-hidden="true"></canvas>
 <script>
 {
@@ -110,7 +153,7 @@ const themes=[
   {n:'Sunset',work:'#e0325f',rest:'#3a4fb8',ready:'#ffa94d',ow:'#fff',or:'#fff',og:'#2a1200'}
 ];
 const names={ready:'Get ready',work:'Work',rest:'Rest'};
-let cfg={w:20,r:10,k:8,g:10,sound:true,voice:false,theme:'Ember'};
+let cfg={w:20,r:10,k:8,g:10,sound:true,voice:false,theme:'Ember',mode:'digits'};
 try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s&&typeof s==='object')cfg={...cfg,...s}}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(cfg))}catch(e){}};
 
@@ -143,25 +186,32 @@ const awake=async on=>{try{
   else if(!on&&wl){const w=wl;wl=null;await w.release()}
 }catch(e){}};
 
-const fillEl=$('#fill');
-const setFill=f=>{fillEl.style.transform='scaleX('+Math.min(1,Math.max(0,f)).toFixed(4)+')'};
+// controls show on tap while running, then fade away
+let shown=false,hideT=0;
+const setFocus=()=>{$('#panel').dataset.focus=(S.running&&!shown)?'1':'0'};
+const showUI=()=>{shown=true;clearTimeout(hideT);hideT=setTimeout(()=>{shown=false;setFocus()},3500);setFocus()};
+const hideUI=()=>{shown=false;clearTimeout(hideT);setFocus()};
+
+// progress: bar fills, circle shrinks
+const fillEl=$('#fill'),discEl=$('#disc');
+const setProg=f=>{f=Math.min(1,Math.max(0,f));fillEl.style.transform='scaleX('+f.toFixed(4)+')';discEl.style.transform='scale('+(1-f).toFixed(4)+')'};
 const frame=()=>{
-  if(S.running&&S.started&&!S.done){const seg=S.list[S.i];if(seg)setFill(1-(S.end-Date.now())/(seg.d*1000))}
+  if(S.running&&S.started&&!S.done){const seg=S.list[S.i];if(seg)setProg(1-(S.end-Date.now())/(seg.d*1000))}
   requestAnimationFrame(frame);
 };
+
 const reduce=matchMedia('(prefers-reduced-motion: reduce)');
+const theme=()=>themes.find(x=>x.n===cfg.theme)||themes[0];
 const confetti=()=>{
   if(reduce.matches)return;
   const c=$('#fx'),x=c.getContext('2d');if(!x)return;
   const dpr=Math.min(2,window.devicePixelRatio||1),W=innerWidth,H=innerHeight;
   c.width=W*dpr;c.height=H*dpr;x.setTransform(dpr,0,0,dpr,0,0);
-  const t=themes.find(y=>y.n===cfg.theme)||themes[0];
-  const cols=[t.work,t.rest,t.ready,'#ffffff',t.work,t.ready];
+  const t=theme(),cols=[t.work,t.rest,t.ready,'#ffffff',t.work,t.ready];
   const ps=Array.from({length:170},(_,i)=>{
-    const fromLeft=i%2===0;
-    return {x:fromLeft?-10:W+10,y:H*(.55+Math.random()*.25),vx:(fromLeft?1:-1)*(4+Math.random()*7),vy:-(9+Math.random()*9),
-      w:6+Math.random()*6,h:8+Math.random()*10,a:Math.random()*6.28,va:(Math.random()-.5)*.35,
-      wob:Math.random()*6.28,c:cols[i%cols.length]};
+    const L=i%2===0;
+    return {x:L?-10:W+10,y:H*(.55+Math.random()*.25),vx:(L?1:-1)*(4+Math.random()*7),vy:-(9+Math.random()*9),
+      w:6+Math.random()*6,h:8+Math.random()*10,a:Math.random()*6.28,va:(Math.random()-.5)*.35,wob:Math.random()*6.28,c:cols[i%cols.length]};
   });
   const t0=performance.now();
   const step=now=>{
@@ -175,6 +225,7 @@ const confetti=()=>{
   };
   requestAnimationFrame(step);
 };
+
 const cue=seg=>{
   if(seg.p==='work'){beep(1320,.45);say(cfg.k>1?'Round '+seg.n+', work':'Work')}
   else if(seg.p==='rest'){beep(660,.45);say('Rest')}
@@ -183,8 +234,7 @@ const cue=seg=>{
 const finish=quiet=>{
   S.running=false;S.done=true;awake(false);
   if(!quiet){beep(880,.18);beep(1100,.18,.2);beep(1320,.5,.4)}
-  confetti();
-  say('Done. Nice work.');draw();
+  confetti();say('Done. Nice work.');hideUI();draw();
 };
 const advance=quiet=>{
   S.i++;
@@ -195,20 +245,20 @@ const advance=quiet=>{
 
 const go=()=>{
   unlock();
-  if(S.running){S.left=S.end-Date.now();S.running=false;awake(false);draw();return}
+  if(S.running){S.left=S.end-Date.now();S.running=false;awake(false);hideUI();draw();return}
   if(!S.started||S.done){
     S.list=seq();S.i=0;S.done=false;S.started=true;S.left=S.list[0].d*1000;S.last=null;
     S.end=Date.now()+S.left;S.running=true;cue(S.list[0]);
   }else{S.end=Date.now()+S.left;S.running=true}
-  awake(true);draw();
+  awake(true);hideUI();draw();
 };
-const reset=()=>{S.running=false;S.started=false;S.done=false;S.i=0;awake(false);try{speechSynthesis.cancel()}catch(e){}draw()};
+const reset=()=>{S.running=false;S.started=false;S.done=false;S.i=0;awake(false);try{speechSynthesis.cancel()}catch(e){}hideUI();draw()};
 const skip=()=>{
   if(!S.started||S.done)return;
   unlock();
-  const now=Date.now();
-  if(S.running){S.end=now;advance(false)}
-  else{S.i++;if(S.i>=S.list.length){finish(false);return}S.left=S.list[S.i].d*1000;S.last=null;cue(S.list[S.i]);draw()}
+  if(S.running){S.end=Date.now();advance(false);showUI()}
+  else{S.i++;if(S.i>=S.list.length){finish(false);return}S.left=S.list[S.i].d*1000;S.last=null;cue(S.list[S.i])}
+  draw();
 };
 
 const tick=()=>{
@@ -222,39 +272,40 @@ const tick=()=>{
 };
 
 const draw=()=>{
-  const P=$('#panel'),seg=S.list[S.i];
-  let rem,dur,p;
+  const seg=S.list[S.i];
+  let rem,p;
   if(!S.started){
-    const a=seq();p='idle';rem=totalOf(a)*1000;dur=rem;
+    p='idle';rem=totalOf(seq())*1000;
     $('#phase').textContent='Total time';
     $('#round').textContent=cfg.k+(cfg.k===1?' round':' rounds');
     $('#next').textContent=fmt(cfg.w)+' work · '+fmt(cfg.r)+' rest';
     $('#total').textContent='';
-    setFill(0);
+    setProg(0);
   }else if(S.done){
     p='idle';rem=0;
     $('#phase').textContent='Done';
     $('#round').textContent=cfg.k+(cfg.k===1?' round':' rounds')+' finished';
-    $('#next').textContent='Tap Restart to go again';
+    $('#next').textContent='';
     $('#total').textContent='';
-    setFill(1);
+    setProg(1);
   }else{
-    p=seg.p;rem=S.running?S.end-Date.now():S.left;dur=seg.d*1000;
+    p=seg.p;rem=S.running?S.end-Date.now():S.left;
     $('#phase').textContent=S.running?names[p]:'Paused · '+names[p];
     $('#round').textContent=p==='ready'?'Round 1 of '+cfg.k+' next':'Round '+seg.n+' of '+cfg.k;
     const nx=S.list[S.i+1];
     $('#next').textContent=nx?'Next: '+names[nx.p]+' '+fmt(nx.d):'Last one';
     const after=S.list.slice(S.i+1).reduce((t,x)=>t+x.d,0);
     $('#total').textContent=fmt(rem/1000+after)+' left';
-    setFill(1-rem/dur);
+    setProg(1-rem/(seg.d*1000));
   }
-  P.dataset.p=p;
+  $('#panel').dataset.p=p;
+  setFocus();
   $('#clock').textContent=fmt(rem/1000);
-  $('#go').textContent=S.running?'Pause':S.done?'Restart':S.started?'Resume':'Start';
+  $('#golabel').textContent=S.running?'Pause':S.done?'Restart':S.started?'Resume':'Start';
   $('#skip').disabled=!S.started||S.done;
   $('#reset').disabled=!S.started;
   const lock=S.started&&!S.done;
-  $('#fields').disabled=lock;
+  $('#fields').disabled=lock;$('#locked').hidden=!lock;
   document.querySelectorAll('#presets button').forEach((b,i)=>{
     const x=presets[i];b.disabled=lock;
     b.setAttribute('aria-pressed',String(x.w===cfg.w&&x.r===cfg.r&&x.k===cfg.k&&x.g===cfg.g));
@@ -262,37 +313,57 @@ const draw=()=>{
   fields.forEach(f=>{$('#o-'+f.id).textContent=f.time?fmt(cfg[f.id]):cfg[f.id]});
 };
 
-const applyTheme=()=>{
-  const t=themes.find(x=>x.n===cfg.theme)||themes[0],st=document.documentElement.style;
+const applyLook=()=>{
+  const t=theme(),st=document.documentElement.style;
   st.setProperty('--work',t.work);st.setProperty('--rest',t.rest);st.setProperty('--ready',t.ready);
   st.setProperty('--on-work',t.ow);st.setProperty('--on-rest',t.or);st.setProperty('--on-ready',t.og);
   document.querySelectorAll('#themes button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.n===t.n)));
+  if(cfg.mode!=='circle')cfg.mode='digits';
+  $('#panel').dataset.mode=cfg.mode;
+  document.querySelectorAll('#mode button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.m===cfg.mode)));
+  try{$('meta[name=theme-color]').setAttribute('content',getComputedStyle(document.body).backgroundColor)}catch(e){}
 };
-$('#themes').innerHTML=themes.map(t=>`<button type="button" data-n="${t.n}" aria-pressed="false"><span class="dots" aria-hidden="true"><i style="background:${t.work}"></i><i style="background:${t.rest}"></i><i style="background:${t.ready}"></i></span>${t.n}</button>`).join('');
-$('#themes').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;cfg.theme=b.dataset.n;save();applyTheme()});
+
 $('#presets').innerHTML=presets.map((x,i)=>`<button type="button" data-i="${i}" aria-pressed="false">${x.n}</button>`).join('');
 $('#fields').innerHTML=fields.map(f=>`<div class="row"><span>${f.label}</span><div class="step"><button type="button" data-f="${f.id}" data-d="-1" aria-label="Less ${f.label.toLowerCase()}">−</button><output id="o-${f.id}"></output><button type="button" data-f="${f.id}" data-d="1" aria-label="More ${f.label.toLowerCase()}">+</button></div></div>`).join('');
+$('#themes').innerHTML=themes.map(t=>`<button type="button" data-n="${t.n}" aria-pressed="false"><span class="dots" aria-hidden="true"><i style="background:${t.work}"></i><i style="background:${t.rest}"></i><i style="background:${t.ready}"></i></span>${t.n}</button>`).join('');
 
 const edited=()=>{if(S.done)reset();save();draw()};
 $('#presets').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;const x=presets[+b.dataset.i];cfg.w=x.w;cfg.r=x.r;cfg.k=x.k;cfg.g=x.g;edited()});
 $('#fields').addEventListener('click',e=>{
   const b=e.target.closest('button[data-f]');if(!b)return;
-  const f=fields.find(x=>x.id===b.dataset.f);
-  let v=cfg[f.id]+f.step*(+b.dataset.d);
-  if(f.time&&v>60&&f.step===5&&+b.dataset.d>0&&cfg[f.id]>=60)v=cfg[f.id]+15;
-  if(f.time&&cfg[f.id]>60&&+b.dataset.d<0)v=cfg[f.id]-15;
+  const f=fields.find(x=>x.id===b.dataset.f),d=+b.dataset.d,cur=cfg[f.id];
+  let v=cur+f.step*d;
+  if(f.time&&d>0&&cur>=60)v=cur+15;
+  if(f.time&&d<0&&cur>60)v=cur-15;
   cfg[f.id]=Math.min(f.max,Math.max(f.min,v));edited();
 });
+$('#themes').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;cfg.theme=b.dataset.n;save();applyLook()});
+$('#mode').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;cfg.mode=b.dataset.m;save();applyLook();draw()});
 $('#snd').checked=!!cfg.sound;$('#voice').checked=!!cfg.voice;
 $('#snd').addEventListener('change',e=>{cfg.sound=e.target.checked;save();if(cfg.sound){unlock();beep(880,.12)}});
 $('#voice').addEventListener('change',e=>{cfg.voice=e.target.checked;save();if(cfg.voice){unlock();say('Voice on')}});
+
+const sheet=$('#sheet');
+const openSheet=()=>{try{sheet.showModal()}catch(e){sheet.setAttribute('open','')}};
+const closeSheet=()=>{try{sheet.close()}catch(e){sheet.removeAttribute('open')}};
+$('#gear').addEventListener('click',()=>{openSheet();if(S.running)showUI()});
+$('#done').addEventListener('click',closeSheet);
+sheet.addEventListener('click',e=>{if(e.target===sheet)closeSheet()});
+
+// tap anywhere on the timer: show controls while running, or hide them again
+$('#panel').addEventListener('click',e=>{
+  if(e.target.closest('button'))return;
+  if(!S.running)return;
+  if(shown)hideUI();else showUI();
+});
 $('#go').addEventListener('click',go);
 $('#reset').addEventListener('click',reset);
 $('#skip').addEventListener('click',skip);
 document.addEventListener('keydown',e=>{if(e.code==='Space'&&e.target===document.body){e.preventDefault();go()}});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){if(S.running){awake(true);try{ac&&ac.resume()}catch(e){}}tick()}});
 setInterval(tick,100);
-applyTheme();
+applyLook();
 draw();
 requestAnimationFrame(frame);
 }
