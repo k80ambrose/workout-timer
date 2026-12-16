@@ -13,7 +13,7 @@ An interval timer for working out, built as a single web page that runs in iPhon
 - Countdown styles: large digits, a circle that shrinks as the phase runs out, or a clock outline that erases clockwise from 12 o'clock
 - Full-screen color follows the phase (work, rest, get ready)
 - Seven color schemes that recolor the whole app: Ember, Ocean, Berry, Citrus, Graphite, Sunset, Pink
-- Six fonts for the countdown: Condensed, Tall, Simple, Rounded, Serif, Mono
+- Seven fonts for the countdown: Condensed, Tall, Simple, Rounded, Serif, Mono, Cute (handwritten)
 - Settings sheet behind the gear button
 - Smooth progress bar for the current phase, and confetti when the workout is done
 - 3-2-1 beeps and phase tones, optional spoken cues
