@@ -8,7 +8,7 @@ An interval timer for working out, built as a single web page that runs in iPhon
 - Presets: Tabata 20/10 × 8, HIIT 40/20 × 10, Sprints 30/30 × 10, Long 60/30 × 6
 - Start, pause, resume, skip and reset
 - Minimal full-screen view: while running, only the countdown shows; tap the screen to bring up the controls, which fade away again after a few seconds
-- Countdown as large digits or as a circle that shrinks as the phase runs out
+- Countdown styles: large digits, a circle that shrinks as the phase runs out, or a clock outline that erases clockwise from 12 o'clock
 - Full-screen color follows the phase (work, rest, get ready)
 - Six color schemes that recolor the whole app: Ember, Ocean, Berry, Citrus, Graphite, Sunset
 - Settings sheet behind the gear button
