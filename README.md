@@ -10,11 +10,12 @@ An interval timer for working out, built as a single web page that runs in iPhon
 - Minimal full-screen view: while running, only the countdown shows; tap the screen to bring up the controls, which fade away again after a few seconds
 - Countdown styles: large digits, a circle that shrinks as the phase runs out, or a clock outline that erases clockwise from 12 o'clock
 - Full-screen color follows the phase (work, rest, get ready)
-- Six color schemes that recolor the whole app: Ember, Ocean, Berry, Citrus, Graphite, Sunset
+- Seven color schemes that recolor the whole app: Ember, Ocean, Berry, Citrus, Graphite, Sunset, Pink
+- Six fonts for the countdown: Condensed, Tall, Simple, Rounded, Serif, Mono
 - Settings sheet behind the gear button
 - Smooth progress bar for the current phase, and confetti when the workout is done
 - 3-2-1 beeps and phase tones, optional spoken cues
-- Settings, color scheme and countdown style saved in the browser (localStorage)
+- Settings, color scheme, font and countdown style saved in the browser (localStorage)
 - Light and dark mode
 
 ## Use it
@@ -24,5 +25,5 @@ Open `index.html` in a browser. On iPhone, open the hosted page in Safari, tap S
 ## Notes
 
 - Everything is in `index.html` (HTML, CSS and JavaScript, no build step). Fonts load from Google Fonts.
-- To add a color scheme, add an entry to the `themes` array in the script.
+- To add a color scheme or font, add an entry to the `themes` or `fonts` array in the script.
 - iPhone browsers don't support vibration, and the page can't beep while the phone is locked.
