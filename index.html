@@ -10,7 +10,7 @@
 <meta name="claude:search" content="A minimal workout interval timer for phones. While it runs, only the countdown shows, as big digits, a circle that shrinks as time runs out or an outline that erases like a clock hand, on a full-screen color that changes for work, rest and get ready; tap to bring up start, pause, skip and reset. A small settings sheet holds presets like Tabata, work, rest, rounds, a list of exercises shown round by round, your own saved workouts, seven color schemes, beeps and spoken cues. Confetti at the finish. Also known as a HIIT timer, Tabata timer or gym clock.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&family=Bebas+Neue&family=Nunito:wght@800&family=DM+Serif+Display&family=JetBrains+Mono:wght@700&family=Mali:wght@700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&family=Bebas+Neue&family=Nunito:wght@800&family=DM+Serif+Display&family=JetBrains+Mono:wght@700&family=Shantell+Sans:wght,BNCE,INFM@300..800,-100..100,0..100&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;
 --work:#e8431f;--rest:#0e7c86;--ready:#f2c230;--on-work:#fff;--on-rest:#fff;--on-ready:#17140a;
@@ -20,7 +20,7 @@
 --mute:light-dark(color-mix(in srgb,var(--work) 22%,#5d6168),color-mix(in srgb,var(--work) 14%,#a3a7ad));
 --chip:light-dark(color-mix(in srgb,var(--work) 12%,#fff),color-mix(in srgb,var(--work) 17%,#1b1c20));
 --line:light-dark(color-mix(in srgb,var(--work) 16%,#e6e6e1),color-mix(in srgb,var(--work) 22%,#2a2c30))}
-:root{--df:'Barlow Condensed',system-ui,sans-serif;--dw:700;--ds:1}
+:root{--df:'Barlow Condensed',system-ui,sans-serif;--dw:700;--ds:1;--dv:normal}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
@@ -35,7 +35,7 @@ body{margin:0;background:var(--idle);color:var(--ink);font:16px/1.5 Barlow,syste
 #total{flex:1;font-weight:600;opacity:.8}
 #gear{width:44px;height:44px;margin-right:-10px;border:0;border-radius:22px;background:transparent;color:inherit;display:grid;place-items:center;opacity:.85}
 #gear svg{width:24px;height:24px}
-#phase{margin:4px 0 0;font:var(--dw) clamp(24px,6vw,34px)/1.1 var(--df);text-align:center;opacity:.9}
+#phase{margin:4px 0 0;font:var(--dw) clamp(24px,6vw,34px)/1.1 var(--df);font-variation-settings:var(--dv);text-align:center;opacity:.9}
 #stage{flex:1;min-height:0;display:grid;place-items:center;margin:8px 0}
 #stage>*{grid-area:1/1}
 .disc,.ring,.arc{display:none;width:min(82vw,50svh,500px);aspect-ratio:1;border-radius:50%}
@@ -44,7 +44,7 @@ body{margin:0;background:var(--idle);color:var(--ink);font:16px/1.5 Barlow,syste
 .arc .track{opacity:.18}
 .disc{background:currentColor;opacity:.18;will-change:transform}
 .ring{border:2px solid currentColor;opacity:.35}
-#clock{font:var(--dw) calc(var(--ds)*clamp(120px,40vw,320px))/.9 var(--df);font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+#clock{font:var(--dw) calc(var(--ds)*clamp(120px,40vw,320px))/.9 var(--df);font-variation-settings:var(--dv);font-variant-numeric:tabular-nums;letter-spacing:-.01em}
 #panel[data-mode=circle] .disc,#panel[data-mode=circle] .ring{display:block}
 #panel[data-mode=clock] .arc{display:block}
 #panel[data-mode=circle] #clock,#panel[data-mode=clock] #clock{font-size:calc(var(--ds)*clamp(64px,22vw,170px))}
@@ -54,7 +54,7 @@ body{margin:0;background:var(--idle);color:var(--ink);font:16px/1.5 Barlow,syste
 #fill{height:100%;width:100%;background:currentColor;transform:scaleX(0);transform-origin:left center;will-change:transform}
 .ctl{display:grid;grid-template-columns:1fr 1.6fr 1fr;gap:10px;margin:18px auto 0;width:100%;max-width:520px}
 button{font:inherit;cursor:pointer;touch-action:manipulation}
-.ctl button{height:58px;border:0;border-radius:29px;background:rgba(127,127,127,.25);background:color-mix(in srgb,currentColor 15%,transparent);color:inherit;font:var(--dw) 20px var(--df)}
+.ctl button{height:58px;border:0;border-radius:29px;background:rgba(127,127,127,.25);background:color-mix(in srgb,currentColor 15%,transparent);color:inherit;font:var(--dw) 20px var(--df);font-variation-settings:var(--dv)}
 .ctl #go{background:currentColor;font-size:24px}
 .ctl #go span{color:var(--pbg)}
 button:disabled{opacity:.35;cursor:default}
@@ -83,7 +83,7 @@ fieldset{border:0;margin:0;padding:0}
 .step button{width:44px;height:44px;border-radius:22px;border:0;background:var(--chip);color:var(--ink);font-size:24px;line-height:1}
 .step output{min-width:4.4ch;text-align:center;font:700 26px 'Barlow Condensed',system-ui,sans-serif;font-variant-numeric:tabular-nums}
 .cw{display:flex;flex-direction:column;align-items:center;max-width:100%}
-#ex{font:var(--dw) clamp(22px,6.5vw,40px)/1.1 var(--df);text-align:center;max-width:84vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-top:6px;opacity:.92}
+#ex{font:var(--dw) clamp(22px,6.5vw,40px)/1.1 var(--df);font-variation-settings:var(--dv);text-align:center;max-width:84vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-top:6px;opacity:.92}
 #ex:empty{display:none}
 #panel[data-mode=circle] #ex,#panel[data-mode=clock] #ex{max-width:60vw;font-size:clamp(18px,5vw,30px)}
 .exlist{list-style:none;margin:0 0 10px;padding:0}
@@ -208,7 +208,7 @@ const fonts=[
   {n:'Rounded',f:"Nunito,ui-rounded,system-ui,sans-serif",w:800,s:.75},
   {n:'Serif',f:"'DM Serif Display',Georgia,serif",w:400,s:.82},
   {n:'Mono',f:"'JetBrains Mono',ui-monospace,Menlo,monospace",w:700,s:.7},
-  {n:'Cute',f:"Mali,'Comic Sans MS','Chalkboard SE',cursive",w:700,s:.72}
+  {n:'Cute',f:"'Shantell Sans','Chalkboard SE','Comic Sans MS',cursive",w:500,s:.74,v:'"BNCE" 100, "INFM" 100'}
 ];
 const names={ready:'Get ready',work:'Work',rest:'Rest'};
 let cfg={w:20,r:10,k:8,g:10,sound:true,voice:false,theme:'Ember',mode:'digits',font:'Condensed',ex:[],lib:null,saved:[]};
@@ -400,7 +400,7 @@ const applyLook=()=>{
   st.setProperty('--on-work',t.ow);st.setProperty('--on-rest',t.or);st.setProperty('--on-ready',t.og);
   document.querySelectorAll('#themes button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.n===t.n)));
   const fo=fonts.find(x=>x.n===cfg.font)||fonts[0];
-  st.setProperty('--df',fo.f);st.setProperty('--dw',String(fo.w));st.setProperty('--ds',String(fo.s));
+  st.setProperty('--df',fo.f);st.setProperty('--dw',String(fo.w));st.setProperty('--ds',String(fo.s));st.setProperty('--dv',fo.v||'normal');
   document.querySelectorAll('#fonts button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.n===fo.n)));
   if(!['digits','circle','clock'].includes(cfg.mode))cfg.mode='digits';
   $('#panel').dataset.mode=cfg.mode;
@@ -445,7 +445,7 @@ $('#wlist').addEventListener('click',e=>{
   if(S.done)reset();save();drawEx();draw();
 });
 drawEx();drawW();
-$('#fonts').innerHTML=fonts.map(x=>`<button type="button" data-n="${x.n}" aria-pressed="false"><b style="font-family:${x.f.replace(/"/g,'&quot;')};font-weight:${x.w}">0:20</b><small>${x.n}</small></button>`).join('');
+$('#fonts').innerHTML=fonts.map(x=>`<button type="button" data-n="${x.n}" aria-pressed="false"><b style="font-family:${x.f.replace(/"/g,'&quot;')};font-weight:${x.w};font-variation-settings:${(x.v||'normal').replace(/"/g,'&quot;')}">0:20</b><small>${x.n}</small></button>`).join('');
 $('#fonts').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;cfg.font=b.dataset.n;save();applyLook()});
 $('#themes').innerHTML=themes.map(t=>`<button type="button" data-n="${t.n}" aria-pressed="false"><span class="dots" aria-hidden="true"><i style="background:${t.work}"></i><i style="background:${t.rest}"></i><i style="background:${t.ready}"></i></span>${t.n}</button>`).join('');
 
