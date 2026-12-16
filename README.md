@@ -11,6 +11,7 @@ An interval timer for working out, built as a single web page that runs in iPhon
 - Start, pause, resume, skip and reset
 - Minimal full-screen view: while running, only the countdown shows; tap the screen to bring up the controls, which fade away again after a few seconds
 - Countdown styles: large digits, a circle that shrinks as the phase runs out, or a clock outline that erases clockwise from 12 o'clock
+- Full-screen animated countdown styles: Blobs (blobs spread until they fill the screen), Snow (falling snow piles up), Tiles (tiles slide into place), Tree (a tree grows and blossoms). Each phase starts a fresh scene.
 - Full-screen color follows the phase (work, rest, get ready)
 - Seven color schemes that recolor the whole app: Ember, Ocean, Berry, Citrus, Graphite, Sunset, Pink
 - Fifteen fonts for the countdown: Condensed, Tall, Simple, Rounded, Serif, Times New Roman, Mono, and eight playful Google Fonts: Bubbly (Darumadrop One), Puffy (DynaPuff), Gummy (Sour Gummy), Cartoon (Chewy), Retro (Shrikhand), Marker (Permanent Marker), Brush (Caveat Brush), Doodle (Rubik Doodle Shadow)
