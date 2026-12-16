@@ -7,7 +7,7 @@
 <meta name="apple-mobile-web-app-title" content="Timer">
 <meta name="theme-color" content="#1b3436">
 <title>Interval timer</title>
-<meta name="claude:search" content="A minimal workout interval timer for phones. While it runs, only the countdown shows, as big digits, a circle that shrinks as time runs out or an outline that erases like a clock hand, on a full-screen color that changes for work, rest and get ready; tap to bring up start, pause, skip and reset. A small settings sheet holds presets like Tabata, work, rest, rounds, seven color schemes, beeps and spoken cues. Confetti at the finish. Also known as a HIIT timer, Tabata timer or gym clock.">
+<meta name="claude:search" content="A minimal workout interval timer for phones. While it runs, only the countdown shows, as big digits, a circle that shrinks as time runs out or an outline that erases like a clock hand, on a full-screen color that changes for work, rest and get ready; tap to bring up start, pause, skip and reset. A small settings sheet holds presets like Tabata, work, rest, rounds, a list of exercises shown round by round, your own saved workouts, seven color schemes, beeps and spoken cues. Confetti at the finish. Also known as a HIIT timer, Tabata timer or gym clock.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&family=Bebas+Neue&family=Nunito:wght@800&family=DM+Serif+Display&family=JetBrains+Mono:wght@700&display=swap" rel="stylesheet">
@@ -82,6 +82,28 @@ fieldset{border:0;margin:0;padding:0}
 .step{display:flex;align-items:center;gap:6px}
 .step button{width:44px;height:44px;border-radius:22px;border:0;background:var(--chip);color:var(--ink);font-size:24px;line-height:1}
 .step output{min-width:4.4ch;text-align:center;font:700 26px 'Barlow Condensed',system-ui,sans-serif;font-variant-numeric:tabular-nums}
+.cw{display:flex;flex-direction:column;align-items:center;max-width:100%}
+#ex{font:var(--dw) clamp(22px,6.5vw,40px)/1.1 var(--df);text-align:center;max-width:84vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-top:6px;opacity:.92}
+#ex:empty{display:none}
+#panel[data-mode=circle] #ex,#panel[data-mode=clock] #ex{max-width:60vw;font-size:clamp(18px,5vw,30px)}
+.exlist{list-style:none;margin:0 0 10px;padding:0}
+.exlist li{display:flex;align-items:center;gap:6px;padding:4px 0;border-bottom:1px solid var(--line);min-height:52px}
+.exlist .num{width:2.2em;color:var(--mute);font-size:14px;flex:none}
+.exlist .nm{flex:1;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.exlist button{width:40px;height:40px;border:0;border-radius:20px;background:transparent;color:var(--mute);font-size:18px;flex:none}
+.exempty{color:var(--mute);font-size:15px;margin:0 0 10px}
+.addrow{display:flex;gap:8px;margin:10px 0}
+.addrow input{flex:1;height:46px;padding:0 14px;border-radius:12px;border:1px solid var(--line);background:transparent;color:var(--ink);font:16px Barlow,system-ui,sans-serif}
+.addrow button{height:46px;padding:0 18px;border:0;border-radius:12px;background:var(--ink);color:var(--sheet);font-weight:600}
+.wlist{list-style:none;margin:10px 0 0;padding:0}
+.wlist li{display:flex;align-items:center;gap:6px;border-bottom:1px solid var(--line);min-height:56px}
+.wlist .load{flex:1;min-height:52px;border:0;background:transparent;color:var(--ink);text-align:start;padding:4px 0;display:flex;flex-direction:column;justify-content:center}
+.wlist .load b{font-weight:600;font-size:17px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}
+.wlist .load small{color:var(--mute);font-size:14px}
+.wlist li[aria-current=true] .load b::after{content:" · loaded";color:var(--mute);font-weight:500}
+.wlist .del{width:40px;height:40px;border:0;border-radius:20px;background:transparent;color:var(--mute);font-size:18px;flex:none}
+.lib button{min-height:40px;font-weight:500}
+.lib button::before{content:"+ ";opacity:.6}
 .fonts{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px}
 .fonts button{min-height:72px;padding:6px;border-radius:14px;border:1px solid var(--line);background:transparent;color:var(--ink);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
 .fonts button b{font-size:28px;line-height:1.05}
@@ -106,7 +128,7 @@ fieldset{border:0;margin:0;padding:0}
     <button id="gear" type="button" aria-label="Settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
   </div>
   <p id="phase" class="chrome" aria-live="polite">Total time</p>
-  <div id="stage"><div class="ring"></div><div class="disc" id="disc"></div><svg class="arc" viewBox="0 0 100 100" aria-hidden="true"><circle class="track" cx="50" cy="50" r="47"/><circle id="arcp" cx="50" cy="50" r="47"/></svg><div id="clock">0:00</div></div>
+  <div id="stage"><div class="ring"></div><div class="disc" id="disc"></div><svg class="arc" viewBox="0 0 100 100" aria-hidden="true"><circle class="track" cx="50" cy="50" r="47"/><circle id="arcp" cx="50" cy="50" r="47"/></svg><div class="cw"><div id="clock">0:00</div><div id="ex"></div></div></div>
   <div id="meta" class="chrome"><span id="round"></span><span id="next"></span></div>
   <div id="bar" class="chrome"><div id="fill"></div></div>
   <div class="ctl chrome">
@@ -121,9 +143,22 @@ fieldset{border:0;margin:0;padding:0}
   <div class="body">
     <h3>Presets</h3>
     <div class="chips" id="presets"></div>
+    <h3>My workouts</h3>
+    <fieldset id="wset">
+      <p class="exempty" id="wempty">Set the timing and exercises below, then save them here as a workout of your own.</p>
+      <ul class="wlist" id="wlist"></ul>
+      <form class="addrow" id="saveform"><input id="wname" type="text" maxlength="40" placeholder="Name this workout" autocomplete="off" enterkeyhint="done"><button type="submit">Save</button></form>
+    </fieldset>
     <h3>Timing</h3>
     <fieldset id="fields"></fieldset>
-    <p class="note" id="locked" hidden>Reset the timer to change timing.</p>
+    <p class="note" id="locked" hidden>Reset the timer to change timing or exercises.</p>
+    <h3>Exercises</h3>
+    <fieldset id="exset">
+      <ul class="exlist" id="exlist"></ul>
+      <p class="exempty" id="exempty">No exercises yet. Add some and each work round shows its exercise; the list repeats if there are more rounds than exercises.</p>
+      <div class="chips lib" id="lib"></div>
+      <form class="addrow" id="addform"><input id="newex" type="text" maxlength="40" placeholder="Your own exercise" autocomplete="off" enterkeyhint="done"><button type="submit">Add</button></form>
+    </fieldset>
     <h3>Countdown style</h3>
     <div class="seg" id="mode">
       <button type="button" data-m="digits" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="6" width="18" height="12" rx="2"/><path d="M8 10v4M12 10v4M16 10v4"/></svg>Digits</button>
@@ -175,9 +210,17 @@ const fonts=[
   {n:'Mono',f:"'JetBrains Mono',ui-monospace,Menlo,monospace",w:700,s:.7}
 ];
 const names={ready:'Get ready',work:'Work',rest:'Rest'};
-let cfg={w:20,r:10,k:8,g:10,sound:true,voice:false,theme:'Ember',mode:'digits',font:'Condensed'};
+let cfg={w:20,r:10,k:8,g:10,sound:true,voice:false,theme:'Ember',mode:'digits',font:'Condensed',ex:[],lib:null,saved:[]};
+const LIB=['Squats','Push-ups','Burpees','Lunges','Plank','Mountain climbers','Jumping jacks','High knees','Sit-ups','Kettlebell swings','Jump squats','Russian twists'];
 try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s&&typeof s==='object')cfg={...cfg,...s}}catch(e){}
+if(!Array.isArray(cfg.ex))cfg.ex=[];
+cfg.ex=cfg.ex.filter(x=>typeof x==='string').slice(0,60);
+if(!Array.isArray(cfg.lib))cfg.lib=LIB.slice();
+if(!Array.isArray(cfg.saved))cfg.saved=[];
+cfg.saved=cfg.saved.filter(x=>x&&typeof x.n==='string'&&Array.isArray(x.ex));
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(cfg))}catch(e){}};
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const exFor=n=>cfg.ex.length?cfg.ex[(n-1)%cfg.ex.length]:'';
 
 const fmt=s=>{s=Math.max(0,Math.ceil(s));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
 const seq=()=>{const a=[];if(cfg.g>0)a.push({p:'ready',d:cfg.g,n:1});for(let i=1;i<=cfg.k;i++){a.push({p:'work',d:cfg.w,n:i});if(cfg.r>0&&i<cfg.k)a.push({p:'rest',d:cfg.r,n:i})}return a};
@@ -257,7 +300,7 @@ const confetti=()=>{
 };
 
 const cue=seg=>{
-  if(seg.p==='work'){beep(1320,.45);say(cfg.k>1?'Round '+seg.n+', work':'Work')}
+  if(seg.p==='work'){beep(1320,.45);const x=exFor(seg.n);say((cfg.k>1?'Round '+seg.n+', ':'')+(x||'work'))}
   else if(seg.p==='rest'){beep(660,.45);say('Rest')}
   else {beep(990,.25);say('Get ready')}
 };
@@ -328,6 +371,12 @@ const draw=()=>{
     $('#total').textContent=fmt(rem/1000+after)+' left';
     setProg(1-rem/(seg.d*1000));
   }
+  let exl='';
+  if(S.started&&!S.done){
+    if(p==='work')exl=exFor(seg.n);
+    else{const nw=S.list.slice(S.i+1).find(x=>x.p==='work');const x=nw?exFor(nw.n):'';exl=x?'Next: '+x:''}
+  }
+  $('#ex').textContent=exl;
   $('#panel').dataset.p=p;
   setFocus();
   $('#clock').textContent=fmt(rem/1000);
@@ -335,7 +384,8 @@ const draw=()=>{
   $('#skip').disabled=!S.started||S.done;
   $('#reset').disabled=!S.started;
   const lock=S.started&&!S.done;
-  $('#fields').disabled=lock;$('#locked').hidden=!lock;
+  $('#fields').disabled=lock;$('#exset').disabled=lock;$('#wset').disabled=lock;
+  document.querySelectorAll('#wlist li').forEach((li,i)=>{const w=cfg.saved[i];li.setAttribute('aria-current',String(!!w&&same(w)))});$('#locked').hidden=!lock;
   document.querySelectorAll('#presets button').forEach((b,i)=>{
     const x=presets[i];b.disabled=lock;
     b.setAttribute('aria-pressed',String(x.w===cfg.w&&x.r===cfg.r&&x.k===cfg.k&&x.g===cfg.g));
@@ -359,6 +409,41 @@ const applyLook=()=>{
 
 $('#presets').innerHTML=presets.map((x,i)=>`<button type="button" data-i="${i}" aria-pressed="false">${x.n}</button>`).join('');
 $('#fields').innerHTML=fields.map(f=>`<div class="row"><span>${f.label}</span><div class="step"><button type="button" data-f="${f.id}" data-d="-1" aria-label="Less ${f.label.toLowerCase()}">−</button><output id="o-${f.id}"></output><button type="button" data-f="${f.id}" data-d="1" aria-label="More ${f.label.toLowerCase()}">+</button></div></div>`).join('');
+const drawEx=()=>{
+  $('#exlist').innerHTML=cfg.ex.map((x,i)=>`<li><span class="num">${i+1}</span><span class="nm">${esc(x)}</span><button type="button" data-a="up" data-i="${i}" aria-label="Move ${esc(x)} up">↑</button><button type="button" data-a="down" data-i="${i}" aria-label="Move ${esc(x)} down">↓</button><button type="button" data-a="del" data-i="${i}" aria-label="Remove ${esc(x)}">✕</button></li>`).join('');
+  $('#exempty').hidden=cfg.ex.length>0;
+  $('#lib').innerHTML=cfg.lib.map((x,i)=>`<button type="button" data-i="${i}">${esc(x)}</button>`).join('');
+};
+const addEx=name=>{name=String(name).trim().slice(0,40);if(!name||cfg.ex.length>=60)return;cfg.ex.push(name);
+  if(!cfg.lib.some(x=>x.toLowerCase()===name.toLowerCase()))cfg.lib.push(name);save();drawEx();draw()};
+$('#lib').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;addEx(cfg.lib[+b.dataset.i])});
+$('#addform').addEventListener('submit',e=>{e.preventDefault();const v=$('#newex').value;$('#newex').value='';addEx(v)});
+$('#exlist').addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;const i=+b.dataset.i,a=b.dataset.a,L=cfg.ex;
+  if(a==='del')L.splice(i,1);
+  else if(a==='up'&&i>0)[L[i-1],L[i]]=[L[i],L[i-1]];
+  else if(a==='down'&&i<L.length-1)[L[i+1],L[i]]=[L[i],L[i+1]];
+  save();drawEx();draw();
+});
+const same=w=>w.w===cfg.w&&w.r===cfg.r&&w.k===cfg.k&&w.g===cfg.g&&w.ex.join('|')===cfg.ex.join('|');
+const drawW=()=>{
+  $('#wlist').innerHTML=cfg.saved.map((w,i)=>`<li><button type="button" class="load" data-i="${i}"><b>${esc(w.n)}</b><small>${fmt(w.w)} work · ${fmt(w.r)} rest · ${w.k} rounds${w.ex.length?' · '+w.ex.length+' exercises':''}</small></button><button type="button" class="del" data-i="${i}" aria-label="Delete ${esc(w.n)}">✕</button></li>`).join('');
+  $('#wempty').hidden=cfg.saved.length>0;
+};
+$('#saveform').addEventListener('submit',e=>{
+  e.preventDefault();const n=$('#wname').value.trim().slice(0,40);if(!n)return;
+  const w={n,w:cfg.w,r:cfg.r,k:cfg.k,g:cfg.g,ex:cfg.ex.slice()};
+  const i=cfg.saved.findIndex(x=>x.n.toLowerCase()===n.toLowerCase());
+  if(i>=0)cfg.saved[i]=w;else cfg.saved.push(w);
+  $('#wname').value='';save();drawW();draw();
+});
+$('#wlist').addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;const i=+b.dataset.i,w=cfg.saved[i];if(!w)return;
+  if(b.classList.contains('del')){cfg.saved.splice(i,1);save();drawW();draw();return}
+  cfg.w=w.w;cfg.r=w.r;cfg.k=w.k;cfg.g=w.g;cfg.ex=w.ex.slice();
+  if(S.done)reset();save();drawEx();draw();
+});
+drawEx();drawW();
 $('#fonts').innerHTML=fonts.map(x=>`<button type="button" data-n="${x.n}" aria-pressed="false"><b style="font-family:${x.f.replace(/"/g,'&quot;')};font-weight:${x.w}">0:20</b><small>${x.n}</small></button>`).join('');
 $('#fonts').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;cfg.font=b.dataset.n;save();applyLook()});
 $('#themes').innerHTML=themes.map(t=>`<button type="button" data-n="${t.n}" aria-pressed="false"><span class="dots" aria-hidden="true"><i style="background:${t.work}"></i><i style="background:${t.rest}"></i><i style="background:${t.ready}"></i></span>${t.n}</button>`).join('');

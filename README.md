@@ -6,6 +6,8 @@ An interval timer for working out, built as a single web page that runs in iPhon
 
 - Work, rest, rounds and get-ready countdown, adjustable in 5-second steps (15 above a minute)
 - Presets: Tabata 20/10 × 8, HIIT 40/20 × 10, Sprints 30/30 × 10, Long 60/30 × 6
+- Exercises: build a list from ready-made exercises or your own; each work round shows its exercise (the list repeats if there are more rounds), and rest shows what's next
+- My workouts: save the current timing and exercises under a name, load or delete them later
 - Start, pause, resume, skip and reset
 - Minimal full-screen view: while running, only the countdown shows; tap the screen to bring up the controls, which fade away again after a few seconds
 - Countdown styles: large digits, a circle that shrinks as the phase runs out, or a clock outline that erases clockwise from 12 o'clock
@@ -15,7 +17,7 @@ An interval timer for working out, built as a single web page that runs in iPhon
 - Settings sheet behind the gear button
 - Smooth progress bar for the current phase, and confetti when the workout is done
 - 3-2-1 beeps and phase tones, optional spoken cues
-- Settings, color scheme, font and countdown style saved in the browser (localStorage)
+- Settings, exercises, saved workouts, color scheme, font and countdown style saved in the browser (localStorage)
 - Light and dark mode
 
 ## Use it
