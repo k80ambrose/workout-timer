@@ -15,7 +15,7 @@ An interval timer for working out, built as a single web page that runs in iPhon
 - Seven color schemes that recolor the whole app: Ember, Ocean, Berry, Citrus, Graphite, Sunset, Pink
 - Fifteen fonts for the countdown: Condensed, Tall, Simple, Rounded, Serif, Times New Roman, Mono, and eight playful Google Fonts: Bubbly (Darumadrop One), Puffy (DynaPuff), Gummy (Sour Gummy), Cartoon (Chewy), Retro (Shrikhand), Marker (Permanent Marker), Brush (Caveat Brush), Doodle (Rubik Doodle Shadow)
 - Home Screen icon (orange square with a clock outline), embedded in the page and also in apple-touch-icon.png and icon-512.png
-- Settings sheet behind the gear button, in collapsible sections: Timing, Exercises, My workouts, Countdown style, Font, Colors, Sound
+- Settings drawer you drag up from the bottom (or tap its handle), in collapsible sections: Timing, Exercises, My workouts, Countdown style, Font, Colors, Sound
 - Smooth progress bar for the current phase, and confetti when the workout is done
 - 3-2-1 beeps and phase tones, optional spoken cues
 - Settings, exercises, saved workouts, color scheme, font and countdown style saved in the browser (localStorage)
