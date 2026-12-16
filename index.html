@@ -10,7 +10,7 @@
 <meta name="claude:search" content="A minimal workout interval timer for phones. While it runs, only the countdown shows, as big digits, a circle that shrinks as time runs out or an outline that erases like a clock hand, on a full-screen color that changes for work, rest and get ready; tap to bring up start, pause, skip and reset. A small settings sheet holds presets like Tabata, work, rest, rounds, a list of exercises shown round by round, your own saved workouts, seven color schemes, beeps and spoken cues. Confetti at the finish. Also known as a HIIT timer, Tabata timer or gym clock.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&family=Bebas+Neue&family=Nunito:wght@800&family=DM+Serif+Display&family=JetBrains+Mono:wght@700&family=Shantell+Sans:wght,BNCE,INFM@300..800,-100..100,0..100&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&family=Bebas+Neue&family=Nunito:wght@800&family=DM+Serif+Display&family=JetBrains+Mono:wght@700&family=Delicious+Handrawn&family=Hi+Melody&family=Schoolbell&family=Gochi+Hand&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;
 --work:#e8431f;--rest:#0e7c86;--ready:#f2c230;--on-work:#fff;--on-rest:#fff;--on-ready:#17140a;
@@ -208,7 +208,10 @@ const fonts=[
   {n:'Rounded',f:"Nunito,ui-rounded,system-ui,sans-serif",w:800,s:.75},
   {n:'Serif',f:"'DM Serif Display',Georgia,serif",w:400,s:.82},
   {n:'Mono',f:"'JetBrains Mono',ui-monospace,Menlo,monospace",w:700,s:.7},
-  {n:'Cute',f:"'Shantell Sans','Chalkboard SE','Comic Sans MS',cursive",w:500,s:.74,v:'"BNCE" 100, "INFM" 100'}
+  {n:'Wobbly',f:"'Delicious Handrawn','Chalkboard SE',cursive",w:400,s:.9},
+  {n:'Sketchy',f:"'Hi Melody','Chalkboard SE',cursive",w:400,s:1},
+  {n:'Scribble',f:"Schoolbell,'Chalkboard SE',cursive",w:400,s:.72},
+  {n:'Marker',f:"'Gochi Hand','Chalkboard SE',cursive",w:400,s:.82}
 ];
 const names={ready:'Get ready',work:'Work',rest:'Rest'};
 let cfg={w:20,r:10,k:8,g:10,sound:true,voice:false,theme:'Ember',mode:'digits',font:'Condensed',ex:[],lib:null,saved:[]};
@@ -218,6 +221,7 @@ if(!Array.isArray(cfg.ex))cfg.ex=[];
 cfg.ex=cfg.ex.filter(x=>typeof x==='string').slice(0,60);
 if(!Array.isArray(cfg.lib))cfg.lib=LIB.slice();
 if(!Array.isArray(cfg.saved))cfg.saved=[];
+if(cfg.font==='Cute')cfg.font='Wobbly';
 cfg.saved=cfg.saved.filter(x=>x&&typeof x.n==='string'&&Array.isArray(x.ex));
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(cfg))}catch(e){}};
 const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
