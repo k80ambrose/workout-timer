@@ -7,7 +7,7 @@
 <meta name="apple-mobile-web-app-title" content="Timer">
 <meta name="theme-color" content="#1b3436">
 <title>Interval timer</title>
-<meta name="claude:search" content="A minimal workout interval timer for phones. While it runs, only the countdown shows, as big digits, a circle that shrinks as time runs out or an outline that erases like a clock hand, on a full-screen color that changes for work, rest and get ready; tap to bring up start, pause, skip and reset. A settings drawer you drag up from the bottom holds presets like Tabata, work, rest, rounds, a list of exercises shown round by round, your own saved workouts, seven color schemes, beeps and spoken cues. Confetti at the finish. Also known as a HIIT timer, Tabata timer or gym clock.">
+<meta name="claude:search" content="A minimal workout interval timer for phones. While it runs, only the countdown shows, as big digits, a circle that shrinks as time runs out or an outline that erases like a clock hand, on a full-screen color that changes for work, rest and get ready; tap to bring up start, pause, skip and reset. A settings drawer you drag up from the bottom holds presets like Tabata, work, rest, rounds, a list of exercises shown round by round, your own saved workouts, a history of finished workouts, seven color schemes, beeps and spoken cues. Confetti at the finish. Also known as a HIIT timer, Tabata timer or gym clock.">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAIAAAD8GO2jAAADrElEQVR42u1WXWucRRR+zsy8H7vb5mMNYWk3pl+KJgitVtQiLRgN1NLaahEvqtAbqXor+hPECy+9EBEUEZQKLWKtDYoftaDCgggJtrZsmzQfTUzSVnfffXdmzvFi1Qq7myZq8abn6h3eYZ5z5jnPM4dmhvpxI0PhBsdNgOuGWe5GIoBAgAhIgQjMEP4vAIjgPYTFezBDa9RTYU9RhjJZMEPknwIQQQTWUm4VdXTrQjH35CHVlfdz03a0lJ4asWdHVTYHE4DblkJtddBIXGtdXK8LfZJUsrsPxEN7//ovaZIce/+3N1/hylWKc2C/EpKJ4D2FUTCwRa9dBwiMcefPiE2vbQnj7OMH869/pAt9UqtCqRVXEAxsoVWdcBbGyJVFPz2hOvO0utOsXRcP7QvveRDOwgTuws8Lh3ZJmkCbZj70ixu6WqTvnO7fpHoKcBZKufJpXz4jSdX/MuMnz9fHSrXjH/j5S9G2R+C9zveqrnzy+VHKZJcHwEzZnNk4AGFo7cqneWocQQilKAgpjCjOUZSpf/cF/3o53v4omINNg+mpEZ6bIRMCsiQHRBChjm5Jq2LrcmWRZyYRRhCBCJjBDO/gnepdUz3ydr30DZSCNvGOXVJLmploZobgnS4UM8P7g4G7/fTE0iJJRg43PoLBrWSCZumZ5vOFfe6p56L7HoJw/eQJPzdFQdBCTcJkAjd+7o+7vqWXorhZEE0ViMAEqqsH7EGKOvPwfqkSrgHT8nRACmmN56ahNACz5lbxDtSqx0nBWdO3sbHyC7NSry2DAyLx3o6VGqt4eD9ROzFCIPHwE42VHSuJtc2pqBY9GmdqXx8Xa8Ecbn4gu+8gz05BG2gDpRo9A2N4diq7+0B07w4ww/v0q2MUxc0kN+tAKIz81AVdKAZ3bhZbj7Y9zFcX7Y/fSi2B97BWkorUkuyeZzpeeg0ipE1y4nDlw7fU6o5mkltZxZ9GlH/jE9N/W8MP0u+/rH12xE2cg4jp2xAP7Y3uH4JzMMZPluef3SnVCkwLq2jjRUpJLdGFYver75r1d0AERC36h8iNn7388tPuYpkyrQ21DYHMFGf9zMTCC49Vj74jtt6iP51LPn5v4fk97mKZsm3tmpaai5SCs1ytBLffFW/fGQxu1T0FAH7+kh0t1U5+6n76gTI5BGG7068H0OBDKUmqkiakA4oiAFJPxVmKYopzkH/zZDYu2jee3xyEwQII5UIiBeElEl/hVCEMz39nCGAsL25Odv8/wO8U2clrhGSYegAAAABJRU5ErkJggg==">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -117,6 +117,7 @@ fieldset{border:0;margin:0;padding:0}
 .wlist .load b{font-weight:600;font-size:17px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}
 .wlist .load small{color:var(--mute);font-size:14px}
 .wlist li[aria-current=true] .load b::after{content:" · loaded";color:var(--mute);font-weight:500}
+.hlist .load{min-height:56px}
 .wlist .del{width:40px;height:40px;border:0;border-radius:20px;background:transparent;color:var(--mute);font-size:18px;flex:none}
 .lib button{min-height:40px;font-weight:500}
 .lib button::before{content:"+ ";opacity:.6}
@@ -181,6 +182,11 @@ fieldset{border:0;margin:0;padding:0}
         <ul class="wlist" id="wlist"></ul>
         <form class="addrow" id="saveform"><input id="wname" type="text" maxlength="40" placeholder="Name this workout" autocomplete="off" enterkeyhint="done"><button type="submit">Save</button></form>
       </fieldset>
+    </details>
+    <details class="sec" name="sec">
+      <summary>History</summary>
+      <p class="exempty" id="hempty">Workouts you finish show up here, newest first.</p>
+      <ul class="wlist hlist" id="hlist"></ul>
     </details>
     <details class="sec" name="sec">
       <summary>Countdown style</summary>
@@ -259,6 +265,8 @@ if(!Array.isArray(cfg.lib))cfg.lib=LIB.slice();
 if(!Array.isArray(cfg.saved))cfg.saved=[];
 if(!fonts.some(x=>x.n===cfg.font))cfg.font='Condensed';
 cfg.saved=cfg.saved.filter(x=>x&&typeof x.n==='string'&&Array.isArray(x.ex));
+if(!Array.isArray(cfg.hist))cfg.hist=[];
+cfg.hist=cfg.hist.filter(x=>x&&typeof x.t==='number'&&typeof x.n==='string').slice(0,300);
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(cfg))}catch(e){}};
 const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const exFor=n=>cfg.ex.length?cfg.ex[(n-1)%cfg.ex.length]:'';
@@ -349,6 +357,7 @@ const finish=quiet=>{
   S.running=false;S.done=true;awake(false);
   if(!quiet){beep(880,.18);beep(1100,.18,.2);beep(1320,.5,.4)}
   confetti();say('Done. Nice work.');hideUI();draw();
+  logDone();
 };
 const advance=quiet=>{
   S.i++;
@@ -485,6 +494,19 @@ $('#wlist').addEventListener('click',e=>{
   if(S.done)reset();save();drawEx();draw();
 });
 drawEx();drawW();
+const nameNow=()=>{const w=cfg.saved.find(same);if(w)return w.n;const x=presets.find(x=>x.w===cfg.w&&x.r===cfg.r&&x.k===cfg.k&&x.g===cfg.g);return x&&!cfg.ex.length?x.n:'Custom'};
+const when=t=>{const d=new Date(t);return d.toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric'})+', '+d.toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'})};
+const drawH=()=>{
+  $('#hlist').innerHTML=cfg.hist.map((h,i)=>`<li><div class="load"><b>${esc(h.n)}</b><small>${when(h.t)} · ${h.k} rounds · ${fmt(h.s)}${h.ex?' · '+h.ex+' exercises':''}</small></div><button type="button" class="del" data-i="${i}" aria-label="Delete ${esc(h.n)} from history">✕</button></li>`).join('');
+  $('#hempty').hidden=cfg.hist.length>0;
+};
+function logDone(){
+  const s=(S.list||[]).reduce((a,x)=>a+(x.p==='ready'?0:x.d),0);
+  cfg.hist.unshift({t:Date.now(),n:nameNow(),k:cfg.k,w:cfg.w,r:cfg.r,s,ex:cfg.ex.length});
+  cfg.hist=cfg.hist.slice(0,300);save();drawH();
+}
+$('#hlist').addEventListener('click',e=>{const b=e.target.closest('button.del');if(!b)return;cfg.hist.splice(+b.dataset.i,1);save();drawH()});
+drawH();
 $('#fonts').innerHTML=fonts.map(x=>`<button type="button" data-n="${x.n}" aria-pressed="false"><b style="font-family:${x.f.replace(/"/g,'&quot;')};font-weight:${x.w};font-variation-settings:${(x.v||'normal').replace(/"/g,'&quot;')}">0:20</b><small>${x.n}</small></button>`).join('');
 $('#fonts').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;cfg.font=b.dataset.n;save();applyLook()});
 $('#themes').innerHTML=themes.map(t=>`<button type="button" data-n="${t.n}" aria-pressed="false"><span class="dots" aria-hidden="true"><i style="background:${t.work}"></i><i style="background:${t.rest}"></i><i style="background:${t.ready}"></i></span>${t.n}</button>`).join('');
