@@ -27,7 +27,7 @@
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
 body{margin:0;background:var(--idle);color:var(--ink);font:16px/1.5 Barlow,system-ui,-apple-system,sans-serif;overflow:hidden;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
-#panel{--pbg:var(--idle);height:100%;background:var(--pbg);color:#fff;display:flex;flex-direction:column;padding:max(10px,env(safe-area-inset-top)) max(18px,env(safe-area-inset-right)) calc(max(16px,env(safe-area-inset-bottom)) + 68px) max(18px,env(safe-area-inset-left));transition:background-color .4s,color .4s}
+#panel{--pbg:var(--idle);height:100%;background:var(--pbg);color:#fff;display:flex;flex-direction:column;padding:max(10px,env(safe-area-inset-top)) max(18px,env(safe-area-inset-right)) calc(max(16px,env(safe-area-inset-bottom)) + 30px) max(18px,env(safe-area-inset-left));transition:background-color .4s,color .4s}
 #panel[data-p=work]{--pbg:var(--work);color:var(--on-work)}
 #panel[data-p=rest]{--pbg:var(--rest);color:var(--on-rest)}
 #panel[data-p=ready]{--pbg:var(--ready);color:var(--on-ready)}
@@ -63,18 +63,21 @@ button{font:inherit;cursor:pointer;touch-action:manipulation}
 .ctl #go span{color:var(--pbg)}
 button:disabled{opacity:.35;cursor:default}
 button:focus-visible,input:focus-visible{outline:3px solid currentColor;outline-offset:2px}
-.drawer{--peek:68px;position:fixed;left:0;right:0;bottom:0;z-index:5;margin:0 auto;width:100%;max-width:640px;height:88svh;display:flex;flex-direction:column;border-radius:22px 22px 0 0;background:var(--sheet);color:var(--ink);box-shadow:0 -6px 30px rgba(0,0,0,.22);transform:translateY(calc(100% - var(--peek) - env(safe-area-inset-bottom)));transition:transform .38s cubic-bezier(.2,.8,.2,1),opacity .3s;will-change:transform;-webkit-user-select:text;user-select:text}
+.drawer{--peek:28px;position:fixed;left:0;right:0;bottom:0;z-index:5;margin:0 auto;width:100%;max-width:640px;height:88svh;display:flex;flex-direction:column;border-radius:22px 22px 0 0;background:var(--sheet);color:var(--ink);box-shadow:0 -6px 30px rgba(0,0,0,.22);transform:translateY(calc(100% - var(--peek) - env(safe-area-inset-bottom)*.5));transition:transform .38s cubic-bezier(.2,.8,.2,1),opacity .3s;will-change:transform;-webkit-user-select:text;user-select:text}
 .drawer[data-open="1"]{transform:none}
 .drawer.drag{transition:none}
 .drawer button:focus-visible,.drawer input:focus-visible{outline-color:var(--rest)}
 body:has(#panel[data-focus="1"]) .drawer:not([data-open="1"]){opacity:0;pointer-events:none}
 #scrim{position:fixed;inset:0;z-index:4;background:#000;opacity:0;pointer-events:none;transition:opacity .38s}
 #scrim.on{opacity:.4;pointer-events:auto}
-.head{flex:none;position:relative;display:flex;justify-content:space-between;align-items:center;min-height:var(--peek);padding:14px 12px 6px 20px;border-bottom:1px solid transparent;touch-action:none;cursor:grab;-webkit-user-select:none;user-select:none}
+.head{flex:none;position:relative;display:flex;justify-content:space-between;align-items:center;min-height:68px;padding:14px 12px 6px 20px;border-bottom:1px solid transparent;touch-action:none;cursor:grab;-webkit-user-select:none;user-select:none}
 .drawer[data-open="1"] .head{border-bottom-color:var(--line)}
-#handle{position:absolute;top:0;left:50%;width:72px;height:22px;margin-left:-36px;padding:0;border:0;background:transparent;display:grid;place-items:center}
+#handle{position:absolute;top:0;left:50%;width:96px;height:28px;margin-left:-48px;padding:0;border:0;background:transparent;display:grid;place-items:center}
 #handle::before{content:"";width:40px;height:5px;border-radius:3px;background:var(--mute);opacity:.5}
 .drawer:not([data-open="1"]) #done{visibility:hidden}
+.drawer .head h2{transition:opacity .25s}
+.drawer:not([data-open="1"]) .head h2{opacity:0}
+.drawer:not([data-open="1"]){border-radius:14px 14px 0 0;box-shadow:0 -2px 12px rgba(0,0,0,.18)}
 .drawer .body{flex:1;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
 .head h2{margin:0;font:700 24px/1.1 'Barlow Condensed',system-ui,sans-serif}
 #done{min-height:44px;padding:0 18px;border:0;border-radius:22px;background:var(--ink);color:var(--sheet);font-weight:600}
@@ -620,7 +623,7 @@ const setSheet=o=>{
   sbody.inert=!o;if(!o)sbody.scrollTop=0;
   if(o&&S.running)showUI();else setFocus();
 };
-const closedY=()=>{const b=parseFloat(getComputedStyle(sbody).paddingBottom)||20;return Math.max(1,sheet.offsetHeight-grab.offsetHeight-Math.max(0,b-20))};
+const closedY=()=>{const b=parseFloat(getComputedStyle(sbody).paddingBottom)||20;return Math.max(1,sheet.offsetHeight-28-Math.max(0,b-20)*.5)};
 let dr=null;
 grab.addEventListener('pointerdown',e=>{
   if(e.target.closest('#done')||(e.button&&e.button!==0))return;
