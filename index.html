@@ -10,7 +10,7 @@
 <meta name="claude:search" content="A minimal workout interval timer for phones. While it runs, only the countdown shows, as big digits, a circle that shrinks as time runs out or an outline that erases like a clock hand, on a full-screen color that changes for work, rest and get ready; tap to bring up start, pause, skip and reset. A small settings sheet holds presets like Tabata, work, rest, rounds, a list of exercises shown round by round, your own saved workouts, seven color schemes, beeps and spoken cues. Confetti at the finish. Also known as a HIIT timer, Tabata timer or gym clock.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&family=Bebas+Neue&family=Nunito:wght@800&family=DM+Serif+Display&family=JetBrains+Mono:wght@700&family=Delicious+Handrawn&family=Hi+Melody&family=Schoolbell&family=Gochi+Hand&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&family=Bebas+Neue&family=Nunito:wght@800&family=DM+Serif+Display&family=JetBrains+Mono:wght@700&family=Darumadrop+One&family=DynaPuff:wght@600&family=Sour+Gummy:wght@700&family=Chewy&family=Shrikhand&family=Permanent+Marker&family=Caveat+Brush&family=Rubik+Doodle+Shadow&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;
 --work:#e8431f;--rest:#0e7c86;--ready:#f2c230;--on-work:#fff;--on-rest:#fff;--on-ready:#17140a;
@@ -66,7 +66,14 @@ dialog button:focus-visible,dialog input:focus-visible{outline-color:var(--rest)
 .head h2{margin:0;font:700 24px/1.1 'Barlow Condensed',system-ui,sans-serif}
 #done{min-height:44px;padding:0 18px;border:0;border-radius:22px;background:var(--ink);color:var(--sheet);font-weight:600}
 .body{padding:4px 20px calc(20px + env(safe-area-inset-bottom))}
-h3{font:600 15px/1.2 Barlow,system-ui,sans-serif;color:var(--mute);margin:22px 0 10px}
+h3{font:600 15px/1.2 Barlow,system-ui,sans-serif;color:var(--mute);margin:14px 0 10px}
+.sec{border-bottom:1px solid var(--line)}
+.sec summary{list-style:none;display:flex;align-items:center;justify-content:space-between;min-height:56px;font:600 18px/1.2 Barlow,system-ui,sans-serif;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.sec summary::-webkit-details-marker{display:none}
+.sec summary::after{content:"";width:9px;height:9px;border-right:2px solid var(--mute);border-bottom:2px solid var(--mute);transform:translateY(-3px) rotate(45deg);transition:transform .2s;margin-inline-end:6px}
+.sec[open] summary::after{transform:translateY(2px) rotate(-135deg)}
+.sec[open]{padding-bottom:16px}
+.sec>.note:first-child,.sec summary+h3{margin-top:0}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
 .chips button{min-height:44px;padding:0 16px;border-radius:22px;border:1px solid var(--line);background:transparent;color:var(--ink);font-weight:600}
 .chips button[aria-pressed=true]{background:var(--ink);color:var(--sheet);border-color:var(--ink)}
@@ -141,37 +148,52 @@ fieldset{border:0;margin:0;padding:0}
 <dialog id="sheet" aria-labelledby="sheet-title">
   <div class="head"><h2 id="sheet-title">Settings</h2><button id="done" type="button">Done</button></div>
   <div class="body">
-    <h3>Presets</h3>
-    <div class="chips" id="presets"></div>
-    <h3>My workouts</h3>
-    <fieldset id="wset">
-      <p class="exempty" id="wempty">Set the timing and exercises below, then save them here as a workout of your own.</p>
-      <ul class="wlist" id="wlist"></ul>
-      <form class="addrow" id="saveform"><input id="wname" type="text" maxlength="40" placeholder="Name this workout" autocomplete="off" enterkeyhint="done"><button type="submit">Save</button></form>
-    </fieldset>
-    <h3>Timing</h3>
-    <fieldset id="fields"></fieldset>
-    <p class="note" id="locked" hidden>Reset the timer to change timing or exercises.</p>
-    <h3>Exercises</h3>
-    <fieldset id="exset">
-      <ul class="exlist" id="exlist"></ul>
-      <p class="exempty" id="exempty">No exercises yet. Add some and each work round shows its exercise; the list repeats if there are more rounds than exercises.</p>
-      <div class="chips lib" id="lib"></div>
-      <form class="addrow" id="addform"><input id="newex" type="text" maxlength="40" placeholder="Your own exercise" autocomplete="off" enterkeyhint="done"><button type="submit">Add</button></form>
-    </fieldset>
-    <h3>Countdown style</h3>
+    <details class="sec" name="sec" open>
+      <summary>Timing</summary>
+      <h3>Presets</h3>
+      <div class="chips" id="presets"></div>
+      <h3>Rounds and times</h3>
+      <fieldset id="fields"></fieldset>
+      <p class="note" id="locked" hidden>Reset the timer to change timing or exercises.</p>
+    </details>
+    <details class="sec" name="sec">
+      <summary>Exercises</summary>
+      <fieldset id="exset">
+        <ul class="exlist" id="exlist"></ul>
+        <p class="exempty" id="exempty">No exercises yet. Add some and each work round shows its exercise; the list repeats if there are more rounds than exercises.</p>
+        <div class="chips lib" id="lib"></div>
+        <form class="addrow" id="addform"><input id="newex" type="text" maxlength="40" placeholder="Your own exercise" autocomplete="off" enterkeyhint="done"><button type="submit">Add</button></form>
+      </fieldset>
+    </details>
+    <details class="sec" name="sec">
+      <summary>My workouts</summary>
+      <fieldset id="wset">
+        <p class="exempty" id="wempty">Set the timing and exercises, then save them here as a workout of your own.</p>
+        <ul class="wlist" id="wlist"></ul>
+        <form class="addrow" id="saveform"><input id="wname" type="text" maxlength="40" placeholder="Name this workout" autocomplete="off" enterkeyhint="done"><button type="submit">Save</button></form>
+      </fieldset>
+    </details>
+    <details class="sec" name="sec">
+      <summary>Countdown style</summary>
     <div class="seg" id="mode">
       <button type="button" data-m="digits" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="6" width="18" height="12" rx="2"/><path d="M8 10v4M12 10v4M16 10v4"/></svg>Digits</button>
       <button type="button" data-m="circle" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5" fill="currentColor" stroke="none"/></svg>Shrinking circle</button>
       <button type="button" data-m="clock" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M12 3a9 9 0 1 1-9 9"/></svg>Clock outline</button>
     </div>
-    <h3>Font</h3>
-    <div class="fonts" id="fonts"></div>
-    <h3>Colors</h3>
-    <div class="themes" id="themes"></div>
-    <h3>Sound</h3>
+    </details>
+    <details class="sec" name="sec">
+      <summary>Font</summary>
+      <div class="fonts" id="fonts"></div>
+    </details>
+    <details class="sec" name="sec">
+      <summary>Colors</summary>
+      <div class="themes" id="themes"></div>
+    </details>
+    <details class="sec" name="sec">
+      <summary>Sound</summary>
     <div class="row"><label for="snd"><span>Beeps</span><small>3-2-1 and a tone at each change</small></label><input class="sw" type="checkbox" id="snd"></div>
     <div class="row"><label for="voice"><span>Voice cues</span><small>Says “Work”, “Rest” and the round</small></label><input class="sw" type="checkbox" id="voice"></div>
+    </details>
     <p class="note">While the timer runs, only the time shows. Tap the screen to bring up the controls. Settings are saved on this phone; if you hear nothing, check the ringer switch and volume.</p>
   </div>
 </dialog>
@@ -208,10 +230,14 @@ const fonts=[
   {n:'Rounded',f:"Nunito,ui-rounded,system-ui,sans-serif",w:800,s:.75},
   {n:'Serif',f:"'DM Serif Display',Georgia,serif",w:400,s:.82},
   {n:'Mono',f:"'JetBrains Mono',ui-monospace,Menlo,monospace",w:700,s:.7},
-  {n:'Wobbly',f:"'Delicious Handrawn','Chalkboard SE',cursive",w:400,s:.9},
-  {n:'Sketchy',f:"'Hi Melody','Chalkboard SE',cursive",w:400,s:1},
-  {n:'Scribble',f:"Schoolbell,'Chalkboard SE',cursive",w:400,s:.72},
-  {n:'Marker',f:"'Gochi Hand','Chalkboard SE',cursive",w:400,s:.82},
+  {n:'Bubbly',f:"'Darumadrop One',ui-rounded,system-ui,sans-serif",w:400,s:.85},
+  {n:'Puffy',f:"DynaPuff,ui-rounded,system-ui,sans-serif",w:600,s:.72},
+  {n:'Gummy',f:"'Sour Gummy',ui-rounded,system-ui,sans-serif",w:700,s:.8},
+  {n:'Cartoon',f:"Chewy,ui-rounded,system-ui,sans-serif",w:400,s:.85},
+  {n:'Retro',f:"Shrikhand,Georgia,serif",w:400,s:.7},
+  {n:'Marker',f:"'Permanent Marker','Chalkboard SE',cursive",w:400,s:.72},
+  {n:'Brush',f:"'Caveat Brush','Chalkboard SE',cursive",w:400,s:.95},
+  {n:'Doodle',f:"'Rubik Doodle Shadow',system-ui,sans-serif",w:400,s:.75},
   {n:'Times New Roman',f:"'Times New Roman',Times,serif",w:400,s:.82}
 ];
 const names={ready:'Get ready',work:'Work',rest:'Rest'};
@@ -222,7 +248,7 @@ if(!Array.isArray(cfg.ex))cfg.ex=[];
 cfg.ex=cfg.ex.filter(x=>typeof x==='string').slice(0,60);
 if(!Array.isArray(cfg.lib))cfg.lib=LIB.slice();
 if(!Array.isArray(cfg.saved))cfg.saved=[];
-if(cfg.font==='Cute')cfg.font='Wobbly';
+if(!fonts.some(x=>x.n===cfg.font))cfg.font='Condensed';
 cfg.saved=cfg.saved.filter(x=>x&&typeof x.n==='string'&&Array.isArray(x.ex));
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(cfg))}catch(e){}};
 const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
