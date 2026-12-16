@@ -348,19 +348,32 @@ const scene=(m,W,H,seed)=>{
     for(let y=0;y<rows;y++)for(let x=0;x<cols;x++)t.push({x:x*c,y:y*c,d:Math.floor(r()*4)});
     const o=shuffle(t.length,r);return{t:o.map(i=>t[i]),c};
   }
-  // tree: drawn like an ink sketch, wobbly trunk and branches, then a scalloped canopy
-  const br=[],lv=[],D=6,L0=Math.min(H*.2,W*.44),up=-Math.PI/2,jit=n=>Array.from({length:n},()=>r()-.5);
-  const grow=(x,y,a,l,w,d)=>{
-    const x2=x+Math.cos(a)*l,y2=y+Math.sin(a)*l,bend=(r()-.5)*l*.25,w2=w*.72;
-    br.push({x,y,cx:(x+x2)/2+Math.cos(a+Math.PI/2)*bend,cy:(y+y2)/2+Math.sin(a+Math.PI/2)*bend,x2,y2,w,w2,d,j:jit(22)});
-    if(d>=2)lv.push({x:x2,y:y2,R:L0*(.13+.08*r())*(d>=D?1.1:.85),d,k:5+Math.floor(r()*4),ph:r()*6.28,j:jit(36),m:r()<.5?{a:r()*6.28,d:r()*.55}:null});
+  // tree: one continuous ink outline; branches sprout from along their parent as it grows, then a leafy cloud fills in
+  const br=[],cs=[],D=4,L0=Math.min(H*.21,W*.4),up=-Math.PI/2;
+  const gen=(x,y,a,l,w,d,s)=>{
+    const n=10,P=[[x,y]],A=[a];let an=a;const cv=(r()-.5)*.05;
+    for(let i=1;i<=n;i++){an+=cv+(r()-.5)*.07+(up-an)*.02;A.push(an);const p=P[i-1];P.push([p[0]+Math.cos(an)*l/n,p[1]+Math.sin(an)*l/n])}
+    const dur=l/L0,b={P,A,w,s,dur,d,ph:r()*6.28};br.push(b);
+    const wt=t=>w*(1-.42*t),at=t=>{const i=Math.min(n-1,Math.floor(t*n)),u=t*n-i;return[P[i][0]+(P[i+1][0]-P[i][0])*u,P[i][1]+(P[i+1][1]-P[i][1])*u,A[i]]};
+    if(d>=2){const R=L0*(.2+.07*r())*(d>=D?.9:1.05),sub=[];for(let k=0;k<3;k++){const q=r()*6.28,o=k?R*(.35+r()*.25):0;sub.push([Math.cos(q)*o,Math.sin(q)*o-(k?R*.15:0),R*(k?.62+r()*.2:.85),r()*6.28])}
+      cs.push({x:P[n][0],y:P[n][1],end:s+dur,sub,m:r()<.18?{a:r()*6.28,d:r()*.4}:null})}
     if(d>=D)return;
-    grow(x2,y2,a+(up-a)*.25+(r()-.5)*.35,l*(.74+r()*.08),w2,d+1);
-    const tc=x2>W/2?-1:1,side=r()<.62?tc:-tc,n=d===0?1:(r()<.55?2:1);
-    for(let k=0;k<n;k++)grow(x2,y2,a+(k?-side:side)*(.5+r()*.35),l*(.56+r()*.12),w2*.85,d+1);
+    gen(P[n][0],P[n][1],an+(up-an)*.1+(r()-.5)*.35,l*(.66+r()*.1),wt(1)*.95,d+1,s+dur);
+    const ns=d<2?2:(r()<.5?2:1);let sg=r()<.5?1:-1;
+    for(let k=0;k<ns;k++,sg=-sg){const t=(d?.4:.6)+r()*.35,[px,py,ta]=at(t);if(ns<2)sg=(px>W/2?1:-1)*(r()<.75?1:-1);const aa=ta+sg*(.6+r()*.4);
+      gen(px,py,aa+(up-aa)*.1,l*(.72+r()*.15)*(1-.2*t),wt(t)*.62,d+1,s+dur*t)}
   };
-  grow(W/2,H+4,up+(r()-.5)*.08,L0,W*.075,0);
-  return{br,lv,D,gj:jit(31)};
+  gen(W/2,H+6,up+(r()-.5)*.06,L0,W*.075,0,0);
+  const mx=Math.max(...br.map(b=>b.s+b.dur)),sc=.6/mx;
+  br.forEach(b=>{b.s*=sc;b.dur*=sc});
+  // keep the crown on screen: squeeze sideways around the trunk if it would spill over
+  const ext=Math.max(...cs.map(c=>Math.abs(c.x-W/2)+c.sub[0][2]*1.25),...br.map(b=>Math.max(...b.P.map(p=>Math.abs(p[0]-W/2))))),k=Math.min(1,(W/2-12)/ext);
+  if(k<1){br.forEach(b=>{b.P.forEach(p=>p[0]=W/2+(p[0]-W/2)*k);b.A=b.P.map((p,i)=>{const q=b.P[Math.min(i+1,b.P.length-1)],o=b.P[Math.min(i,b.P.length-2)];return Math.atan2(q[1]-o[1],q[0]-o[0])})});
+    cs.forEach(c=>{c.x=W/2+(c.x-W/2)*k;c.sub.forEach(u=>{u[0]*=k;u[2]*=.9+.1*k})})}
+  // leaves bloom from the middle of the crown outward, as one growing cloud
+  const mx2=cs.reduce((s,c)=>s+c.x,0)/cs.length,my2=cs.reduce((s,c)=>s+c.y,0)/cs.length,dm=Math.max(1,...cs.map(c=>Math.hypot(c.x-mx2,c.y-my2)));
+  cs.forEach(c=>c.s=.5+.3*Math.hypot(c.x-mx2,c.y-my2)/dm+(r()-.5)*.04);
+  return{br,cs,gw:r()*6.28};
 };
 const vizDraw=()=>{
   const m=cfg.mode,on=VIZ.includes(m)&&!!vx;
@@ -395,31 +408,36 @@ const vizDraw=()=>{
       x.globalAlpha=.24*e;x.beginPath();x.roundRect?x.roundRect(o.x+g+dx,o.y+g+dy,c-2*g,c-2*g,8):x.rect(o.x+g+dx,o.y+g+dy,c-2*g,c-2*g);x.fill();
     });
   }else{
-    const {br,lv,D,gj}=vScene,G=f*(D+2.6),q=(o,t)=>{const u=1-t;return[u*u*o.x+2*u*t*o.cx+t*t*o.x2,u*u*o.y+2*u*t*o.cy+t*t*o.y2]};
-    const poly=(pts,close)=>{pts.forEach((p,i)=>i?x.lineTo(p[0],p[1]):x.moveTo(p[0],p[1]));if(close)x.closePath()};
-    x.lineJoin='round';x.lineCap='round';x.lineWidth=2.4;
-    // trunk and branches: pale fill, ink edges that wobble a little
-    const edges=[];x.beginPath();
-    br.forEach(o=>{
-      const a=cl(G-o.d);if(a<=0)return;const L=[],R=[],k=.6+.4*a;
-      for(let i=0;i<=10;i++){const t=a*i/10,p=q(o,t),p2=q(o,Math.min(1,t+.01)),an=Math.atan2(p2[1]-p[1],p2[0]-p[0])+Math.PI/2,w=(o.w+(o.w2-o.w)*t)/2*k,j1=o.j[i]*2.2,j2=o.j[i+11]*2.2;
-        L.push([p[0]+Math.cos(an)*(w+j1),p[1]+Math.sin(an)*(w+j1)]);R.push([p[0]-Math.cos(an)*(w+j2),p[1]-Math.sin(an)*(w+j2)])}
-      poly(L.concat(R.slice().reverse()),true);edges.push(L,R);
+    const {br,cs,gw}=vScene,ws=.55+.45*eo(cl(f/.7)),shapes=[],marks=[];
+    // every branch and leaf cluster goes in one path, so the outline wraps the whole tree with no seams
+    br.forEach(b=>{
+      const g=cl((f-b.s)/b.dur);if(g<=0)return;
+      const P=b.P,A=b.A,n=P.length-1,m=g*n,k=Math.min(n-1,Math.floor(m)),u=m-k,L=[],R=[];
+      const pts=[];for(let i=0;i<=k;i++)pts.push([P[i][0],P[i][1],A[i],i/n]);
+      if(u>0)pts.push([P[k][0]+(P[k+1][0]-P[k][0])*u,P[k][1]+(P[k+1][1]-P[k][1])*u,A[k],m/n]);
+      const hw=(t,i)=>Math.max(1.5,b.w*(1-.42*t)/2*ws)*(1+.05*Math.sin(i*1.3+b.ph));
+      pts.forEach(([px,py,an,t],i)=>{const h=hw(t,i),c=Math.cos(an+1.5708)*h,s=Math.sin(an+1.5708)*h;L.push([px+c,py+s]);R.push([px-c,py-s])});
+      const [ex,ey,ea,et]=pts[pts.length-1],eh=hw(et,pts.length-1),cap=[];
+      for(let j=1;j<6;j++){const q=ea+1.5708-j/6*3.1416;cap.push([ex+Math.cos(q)*eh,ey+Math.sin(q)*eh])}
+      shapes.push(L.concat(cap,R.reverse()));
     });
-    x.globalAlpha=.18;x.fill('nonzero');
-    x.beginPath();edges.forEach(e=>poly(e,false));x.globalAlpha=.85;x.stroke();
-    if(f>0){x.beginPath();poly(gj.map((v,i)=>[W/2-90+i*6,H-6+v*2.5]),false);x.stroke()}
-    // canopy: scalloped blobs with one ink outline around the whole crown
-    const outer=[],inner=[],marks=[];
-    lv.forEach(o=>{const e=eo(cl((G-o.d-1.2)/1.4));if(e<=0)return;const R0=o.R*e,A=[],B=[];
-      for(let i=0;i<36;i++){const a=i/36*6.2832,r1=R0*(1+.06*Math.sin(a*o.k+o.ph)+.03*o.j[i]);A.push([o.x+Math.cos(a)*r1,o.y+Math.sin(a)*r1]);B.push([o.x+Math.cos(a)*(r1-2.4),o.y+Math.sin(a)*(r1-2.4)])}
-      outer.push(A);inner.push(B);if(o.m&&e>.9)marks.push([o.x+Math.cos(o.m.a)*o.m.d*R0,o.y+Math.sin(o.m.a)*o.m.d*R0,R0*.24]);
+    cs.forEach(c=>{
+      const e=eo(cl((f-c.s)/.18));if(e<=0)return;const sx=Math.sin(T*.9+c.y*.02)*1.2*e;
+      c.sub.forEach(([ox,oy,rr,ph])=>{const R0=rr*e,cx=c.x+ox*e+sx,cy=c.y+oy*e,p=[];
+        for(let i=0;i<28;i++){const a=i/28*6.2832,q=R0*(1+.07*Math.sin(3*a+ph)+.04*Math.sin(5*a+2*ph));p.push([cx+Math.cos(a)*q,cy+Math.sin(a)*q])}
+        shapes.push(p)});
+      if(c.m&&e>.97)marks.push([c.x+sx+Math.cos(c.m.a)*c.m.d*c.sub[0][2],c.y+Math.sin(c.m.a)*c.m.d*c.sub[0][2],c.sub[0][2]*.22]);
     });
-    if(outer.length){
-      const path=L=>{x.beginPath();L.forEach(p=>poly(p,true))};
-      path(outer);x.globalAlpha=1;x.globalCompositeOperation='destination-out';x.fill('nonzero');x.globalCompositeOperation='source-over';
-      x.globalAlpha=.85;x.lineWidth=4.8;x.stroke();
-      path(inner);x.globalAlpha=1;x.globalCompositeOperation='destination-out';x.fill('nonzero');x.globalCompositeOperation='source-over';
+    const area=p=>{let s=0;for(let i=0;i<p.length;i++){const a=p[i],b=p[(i+1)%p.length];s+=a[0]*b[1]-b[0]*a[1]}return s};
+    const smooth=p=>{const n=p.length,mid=i=>{const a=p[i%n],b=p[(i+1)%n];return[(a[0]+b[0])/2,(a[1]+b[1])/2]};const m0=mid(0);x.moveTo(m0[0],m0[1]);for(let i=1;i<=n;i++){const c=p[i%n],m=mid(i);x.quadraticCurveTo(c[0],c[1],m[0],m[1])}x.closePath()};
+    x.lineJoin='round';x.lineCap='round';
+    // hand-drawn ground line, then the tree's outline over it
+    x.globalAlpha=f>0?.85:0;x.lineWidth=2.4;x.beginPath();
+    for(let i=0;i<=30;i++){const X=W/2-95+i*6.3,Y=H-6+Math.sin(i*.9+gw)*1.1+Math.sin(i*2.3+gw*2)*.6;i?x.lineTo(X,Y):x.moveTo(X,Y)}x.stroke();
+    if(shapes.length){
+      x.beginPath();shapes.forEach(p=>smooth(area(p)<0?p.reverse():p));
+      x.globalAlpha=.85;x.lineWidth=5;x.stroke();
+      x.globalAlpha=1;x.globalCompositeOperation='destination-out';x.fill('nonzero');x.globalCompositeOperation='source-over';
       x.globalAlpha=.18;x.fill('nonzero');
       x.beginPath();x.lineWidth=2;marks.forEach(([mx,my,mr])=>{x.moveTo(mx-mr*.94,my+mr*.2);x.quadraticCurveTo(mx,my+mr*.95,mx+mr*.94,my+mr*.2)});x.globalAlpha=.85;x.stroke();
     }
