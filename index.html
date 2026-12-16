@@ -4,6 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Timer">
 <meta name="theme-color" content="#1b3436">
 <title>Interval timer</title>
@@ -26,6 +28,7 @@
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
+body:has(#panel[data-p=work]){background:var(--work)}body:has(#panel[data-p=rest]){background:var(--rest)}body:has(#panel[data-p=ready]){background:var(--ready)}
 body{margin:0;background:var(--idle);color:var(--ink);font:16px/1.5 Barlow,system-ui,-apple-system,sans-serif;overflow:hidden;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
 #panel{--pbg:var(--idle);height:100%;background:var(--pbg);color:#fff;display:flex;flex-direction:column;padding:max(10px,env(safe-area-inset-top)) max(18px,env(safe-area-inset-right)) calc(max(16px,env(safe-area-inset-bottom)) + 54px) max(18px,env(safe-area-inset-left));transition:background-color .4s,color .4s}
 #panel[data-p=work]{--pbg:var(--work);color:var(--on-work)}
@@ -312,6 +315,8 @@ const awake=async on=>{try{
   else if(!on&&wl){const w=wl;wl=null;await w.release()}
 }catch(e){}};
 
+// status bar color follows the screen's color
+const tint=()=>{try{const v={work:'--work',rest:'--rest',ready:'--ready'}[$('#panel').dataset.p]||'--idle';const c=getComputedStyle(document.documentElement).getPropertyValue(v).trim();const m=document.querySelector('meta[name=theme-color]');if(m&&c&&!c.includes('('))m.setAttribute('content',c);else if(m)m.setAttribute('content',getComputedStyle($('#panel')).backgroundColor)}catch(e){}};
 // controls show on tap while running, then fade away
 let shown=false,hideT=0,sheetOpen=false;
 const setFocus=()=>{$('#panel').dataset.focus=(S.running&&!shown&&!sheetOpen)?'1':'0'};
@@ -528,7 +533,7 @@ const draw=()=>{
     else{const nw=S.list.slice(S.i+1).find(x=>x.p==='work');const x=nw?exFor(nw.n):'';exl=x?'Next: '+x:''}
   }
   $('#ex').textContent=exl;
-  $('#panel').dataset.p=p;
+  if($('#panel').dataset.p!==p){$('#panel').dataset.p=p;tint()}
   setFocus();
   $('#clock').textContent=fmt(rem/1000);
   $('#golabel').textContent=S.running?'Pause':S.done?'Restart':S.started?'Resume':'Start';
@@ -555,7 +560,7 @@ const applyLook=()=>{
   if(!['digits','circle','clock',...VIZ].includes(cfg.mode))cfg.mode='digits';
   $('#panel').dataset.mode=cfg.mode;$('#panel').dataset.viz=VIZ.includes(cfg.mode)?'1':'0';
   document.querySelectorAll('#mode button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.m===cfg.mode)));
-  try{$('meta[name=theme-color]').setAttribute('content',getComputedStyle(document.body).backgroundColor)}catch(e){}
+  tint();
 };
 
 $('#presets').innerHTML=presets.map((x,i)=>`<button type="button" data-i="${i}" aria-pressed="false">${x.n}</button>`).join('');
